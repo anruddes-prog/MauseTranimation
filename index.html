@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MauseTr 3D Animasyon Stüdyosu</title>
+  <style>
+    * { box-sizing: border-box; touch-action: none; user-select: none; -webkit-user-select: none; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #0d1117;
+      color: #f0f6fc;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    #hud {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 15;
+      background: rgba(22, 27, 34, 0.9);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      pointer-events: none;
+    }
+    #toolbar {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 150px;
+    }
+    button {
+      background: #21262d;
+      color: #f0f6fc;
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.active {
+      background: #1f6feb;
+      border-color: #58a6ff;
+    }
+    button.plus-btn {
+      background: #238636;
+      border-color: #2ea043;
+      font-size: 15px;
+      padding: 8px;
+    }
+    #addModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(0, 0, 0, 0.65);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #addModal.open {
+      display: flex;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: #161b22;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .choice-box {
+      background: #21262d;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .choice-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #79c0ff;
+    }
+    .shapes-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    #timeline {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      z-index: 15;
+      background: rgba(22, 27, 34, 0.94);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: space-between;
+    }
+    input[type="range"] {
+      flex: 1;
+      touch-action: pan-x;
+    }
+    #fileInput {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <div><b>FPS:</b> <span id="fps">0</span></div>
+    <div><b>Görünür Nesne:</b> <span id="visibleCount">0</span> / <span id="totalCount">0</span></div>
+    <div><b>Seçili:</b> <span id="selectedName">Kare 1</span></div>
+  </div>
+
+  <div id="toolbar">
+    <button id="btnPlus" class="plus-btn">+ Ekle</button>
+    <button id="btnCamera" class="active">Kamera</button>
+    <button id="btnMove">Taşı</button>
+    <button id="btnRotate">Döndür</button>
+    <button id="btnCull">Görüş Odağı: AÇIK</button>
+  </div>
+
+  <div id="addModal">
+    <div class="modal-card">
+      <div class="modal-title">
+        <span>Sahneye Ekle</span>
+        <button id="btnCloseModal" style="padding:4px 8px;">✕</button>
+      </div>
+
+      <div class="choice-box">
+        <div class="choice-label">1. Envanter (Hazır Şekiller)</div>
+        <div class="shapes-row">
+          <button id="addSquare">Kare</button>
+          <button id="addTriangle">Üçgen</button>
+          <button id="addCylinder">Silindir</button>
+        </div>
+      </div>
+
+      <div class="choice-box">
+        <div class="choice-label">2. File (Cihazdan 3D Model Al)</div>
+        <button id="btnPickFile" style="background:#1f6feb;border-color:#58a6ff;">
+          📁 Dosyadan Model Seç (.glb / .gltf)
+        </button>
+        <input id="fileInput" type="file" accept=".glb,.gltf" />
+      </div>
+    </div>
+  </div>
+
+  <div id="timeline">
+    <div class="row">
+      <button id="btnPlay">▶ Oynat</button>
+      <button id="btnKey">+ Keyframe</button>
+      <span id="timeLabel" style="font-size:12px;font-weight:700;">0.0s</span>
+    </div>
+    <input id="scrub" type="range" min="0" max="4" step="0.05" value="0" />
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0d1117);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 250);
+    camera.position.set(0, 7, 13);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.shadowMap.enabled = false;
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+
+    scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
+    dirLight.position.set(8, 18, 10);
+    scene.add(dirLight);
+
+    const grid = new THREE.GridHelper(36, 36, 0x30363d, 0x161b22);
+    scene.add(grid);
+
+    // Sahnedeki tüm nesneler ve her birinin keyframe listesi
+    const objectsList = [];
+    let selectedObj = null;
+    let objCounter = 1;
+
+    function createShapeObject(type) {
+      let geo, mat, name;
+      if (type === 'square') {
+        geo = new THREE.BoxGeometry(1.5, 1.5, 1.5);
+        mat = new THREE.MeshStandardMaterial({ color: 0x58a6ff });
+        name = `Kare ${objCounter++}`;
+      } else if (type === 'triangle') {
+        geo = new THREE.ConeGeometry(1.0, 1.8, 4);
+        mat = new THREE.MeshStandardMaterial({ color: 0xf78166 });
+        name = `Üçgen ${objCounter++}`;
+      } else {
+        geo = new THREE.CylinderGeometry(0.8, 0.8, 1.8, 16);
+        mat = new THREE.MeshStandardMaterial({ color: 0x3fb950 });
+        name = `Silindir ${objCounter++}`;
+      }
+
+      const mesh = new THREE.Mesh(geo, mat);
+      const offsetX = (objectsList.length % 5 - 2) * 2.2;
+      const offsetZ = Math.floor(objectsList.length / 5) * -2.2;
+      mesh.position.set(offsetX, 0.9, offsetZ);
+      mesh.userData = {
+        name,
+        keyframes: [
+          { t: 0, pos: [...mesh.position.toArray()], rot: [...mesh.rotation.toArray()] },
+          { t: 2, pos: [offsetX, 2.2, offsetZ], rot: [0, Math.PI, 0] }
+        ]
+      };
+
+      scene.add(mesh);
+      objectsList.push(mesh);
+      selectObject(mesh);
+      updateTotalCount();
+    }
+
+    function selectObject(obj) {
+      selectedObj = obj;
+      document.getElementById('selectedName').textContent = obj ? obj.userData.name : 'Yok';
+    }
+
+    function updateTotalCount() {
+      document.getElementById('totalCount').textContent = objectsList.length;
+    }
+
+    // Başlangıçta bir kare ekleyelim
+    createShapeObject('square');
+
+    // Dosyadan GLB/GLTF model yükleme
+    const gltfLoader = new GLTFLoader();
+    const fileInput = document.getElementById('fileInput');
+
+    document.getElementById('btnPickFile').onclick = () => fileInput.click();
+
+    fileInput.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      gltfLoader.load(
+        url,
+        (gltf) => {
+          const model = gltf.scene;
+          model.position.set(0, 0, 0);
+          model.userData = {
+            name: file.name.replace(/\.(glb|gltf)$/i, ''),
+            keyframes: [
+              { t: 0, pos: [0, 0, 0], rot: [0, 0, 0] }
+            ]
+          };
+          scene.add(model);
+          objectsList.push(model);
+          selectObject(model);
+          updateTotalCount();
+          document.getElementById('addModal').classList.remove('open');
+          URL.revokeObjectURL(url);
+        },
+        undefined,
+        () => {
+          alert('Model yüklenemedi. Lütfen geçerli bir .glb veya .gltf dosyası seç.');
+          URL.revokeObjectURL(url);
+        }
+      );
+      fileInput.value = '';
+    };
+
+    // Modal ve envanter butonları
+    const addModal = document.getElementById('addModal');
+    document.getElementById('btnPlus').onclick = () => addModal.classList.add('open');
+    document.getElementById('btnCloseModal').onclick = () => addModal.classList.remove('open');
+
+    document.getElementById('addSquare').onclick = () => { createShapeObject('square'); addModal.classList.remove('open'); };
+    document.getElementById('addTriangle').onclick = () => { createShapeObject('triangle'); addModal.classList.remove('open'); };
+    document.getElementById('addCylinder').onclick = () => { createShapeObject('cylinder'); addModal.classList.remove('open'); };
+
+    // Mod yönetimi
+    let mode = 'camera'; // 'camera' | 'move' | 'rotate'
+    const btnCamera = document.getElementById('btnCamera');
+    const btnMove = document.getElementById('btnMove');
+    const btnRotate = document.getElementById('btnRotate');
+
+    function setMode(newMode) {
+      mode = newMode;
+      controls.enabled = (mode === 'camera');
+      btnCamera.classList.toggle('active', mode === 'camera');
+      btnMove.classList.toggle('active', mode === 'move');
+      btnRotate.classList.toggle('active', mode === 'rotate');
+    }
+
+    btnCamera.onclick = () => setMode('camera');
+    btnMove.onclick = () => setMode('move');
+    btnRotate.onclick = () => setMode('rotate');
+
+    // Dokunmatik seçme, taşıma ve döndürme
+    const raycaster = new THREE.Raycaster();
+    const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.9);
+    const hitPoint = new THREE.Vector3();
+    let lastX = null;
+
+    function getNDC(e) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      return new THREE.Vector2(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1
+      );
+    }
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      lastX = e.clientX;
+      raycaster.setFromCamera(getNDC(e), camera);
+      const hits = raycaster.intersectObjects(objectsList, true);
+      if (hits.length > 0) {
+        let target = hits[0].object;
+        while (target.parent && !objectsList.includes(target)) {
+          target = target.parent;
+        }
+        if (objectsList.includes(target)) {
+          selectObject(target);
+        }
+      }
+    });
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      if (!selectedObj) return;
+      if (e.pointerType === 'mouse' && e.buttons === 0) return;
+
+      if (mode === 'move') {
+        raycaster.setFromCamera(getNDC(e), camera);
+        if (raycaster.ray.intersectPlane(groundPlane, hitPoint)) {
+          selectedObj.position.x = THREE.MathUtils.clamp(hitPoint.x, -16, 16);
+          selectedObj.position.z = THREE.MathUtils.clamp(hitPoint.z, -16, 16);
+        }
+      } else if (mode === 'rotate' && lastX !== null) {
+        const dx = e.clientX - lastX;
+        selectedObj.rotation.y += dx * 0.015;
+        lastX = e.clientX;
+      }
+    });
+
+    // Görüş odağı (Frustum Culling)
+    let cullEnabled = true;
+    const frustum = new THREE.Frustum();
+    const projMatrix = new THREE.Matrix4();
+    const box = new THREE.Box3();
+    const sphere = new THREE.Sphere();
+
+    const btnCull = document.getElementById('btnCull');
+    btnCull.onclick = () => {
+      cullEnabled = !cullEnabled;
+      btnCull.textContent = `Görüş Odağı: ${cullEnabled ? 'AÇIK' : 'KAPALI'}`;
+    };
+
+    function updateVisibility() {
+      if (!cullEnabled) {
+        objectsList.forEach(o => { o.visible = true; });
+        document.getElementById('visibleCount').textContent = objectsList.length;
+        return;
+      }
+
+      camera.updateMatrixWorld();
+      projMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+      frustum.setFromProjectionMatrix(projMatrix);
+
+      let vis = 0;
+      for (const obj of objectsList) {
+        box.setFromObject(obj);
+        if (box.isEmpty()) {
+          obj.visible = true;
+          vis++;
+          continue;
+        }
+        box.getBoundingSphere(sphere);
+        const isVisible = frustum.intersectsSphere(sphere);
+        obj.visible = isVisible;
+        if (isVisible) vis++;
+      }
+      document.getElementById('visibleCount').textContent = vis;
+    }
+
+    // Animasyon / Timeline sistemi
+    let currentTime = 0;
+    let playing = false;
+    const scrub = document.getElementById('scrub');
+    const timeLabel = document.getElementById('timeLabel');
+    const btnPlay = document.getElementById('btnPlay');
+
+    function applyAnimationAt(t) {
+      for (const obj of objectsList) {
+        const kfs = obj.userData.keyframes;
+        if (!kfs || kfs.length === 0) continue;
+        kfs.sort((a, b) => a.t - b.t);
+
+        if (t <= kfs[0].t) {
+          obj.position.set(...kfs[0].pos);
+          obj.rotation.set(...kfs[0].rot);
+          continue;
+        }
+        const last = kfs[kfs.length - 1];
+        if (t >= last.t) {
+          obj.position.set(...last.pos);
+          obj.rotation.set(...last.rot);
+          continue;
+        }
+        for (let i = 0; i < kfs.length - 1; i++) {
+          const k1 = kfs[i];
+          const k2 = kfs[i + 1];
+          if (t >= k1.t && t <= k2.t) {
+            const alpha = (t - k1.t) / (k2.t - k1.t || 1);
+            obj.position.lerpVectors(new THREE.Vector3(...k1.pos), new THREE.Vector3(...k2.pos), alpha);
+            obj.rotation.x = THREE.MathUtils.lerp(k1.rot[0], k2.rot[0], alpha);
+            obj.rotation.y = THREE.MathUtils.lerp(k1.rot[1], k2.rot[1], alpha);
+            obj.rotation.z = THREE.MathUtils.lerp(k1.rot[2], k2.rot[2], alpha);
+            break;
+          }
+        }
+      }
+    }
+
+    document.getElementById('btnKey').onclick = () => {
+      if (!selectedObj) return;
+      const kfs = selectedObj.userData.keyframes;
+      const tVal = Number(currentTime.toFixed(2));
+      const newFrame = {
+        t: tVal,
+        pos: [...selectedObj.position.toArray()],
+        rot: [...selectedObj.rotation.toArray()]
+      };
+      const existingIdx = kfs.findIndex(k => Math.abs(k.t - tVal) < 0.08);
+      if (existingIdx >= 0) kfs[existingIdx] = newFrame;
+      else kfs.push(newFrame);
+
+      const btn = document.getElementById('btnKey');
+      btn.textContent = '✓ Eklendi';
+      setTimeout(() => { btn.textContent = '+ Keyframe'; }, 600);
+    };
+
+    scrub.oninput = () => {
+      playing = false;
+      btnPlay.textContent = '▶ Oynat';
+      currentTime = parseFloat(scrub.value);
+      timeLabel.textContent = `${currentTime.toFixed(1)}s`;
+      applyAnimationAt(currentTime);
+    };
+
+    btnPlay.onclick = () => {
+      playing = !playing;
+      btnPlay.textContent = playing ? '⏸ Durdur' : '▶ Oynat';
+    };
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    let lastFrame = performance.now();
+    let frames = 0;
+    let fpsAccum = 0;
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = (now - lastFrame) / 1000;
+      lastFrame = now;
+
+      frames++;
+      fpsAccum += dt;
+      if (fpsAccum >= 0.5) {
+        document.getElementById('fps').textContent = Math.round(frames / fpsAccum);
+        frames = 0;
+        fpsAccum = 0;
+      }
+
+      if (playing) {
+        currentTime += dt;
+        if (currentTime > 4) currentTime = 0;
+        scrub.value = currentTime;
+        timeLabel.textContent = `${currentTime.toFixed(1)}s`;
+        applyAnimationAt(currentTime);
+      }
+
+      controls.update();
+      updateVisibility();
+      renderer.render(scene, camera);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
