@@ -1,536 +1,1839 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MauseTr 3D Animasyon Stüdyosu</title>
-  <style>
-    * { box-sizing: border-box; touch-action: none; user-select: none; -webkit-user-select: none; }
-    body {
-      margin: 0;
-      overflow: hidden;
-      background: #0d1117;
-      color: #f0f6fc;
-      font-family: system-ui, -apple-system, sans-serif;
-    }
-    #hud {
-      position: fixed;
-      top: 10px;
-      left: 10px;
-      z-index: 15;
-      background: rgba(22, 27, 34, 0.9);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 12px;
-      line-height: 1.5;
-      pointer-events: none;
-    }
-    #toolbar {
-      position: fixed;
-      top: 10px;
-      right: 10px;
-      z-index: 15;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      width: 150px;
-    }
-    button {
-      background: #21262d;
-      color: #f0f6fc;
-      border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button.active {
-      background: #1f6feb;
-      border-color: #58a6ff;
-    }
-    button.plus-btn {
-      background: #238636;
-      border-color: #2ea043;
-      font-size: 15px;
-      padding: 8px;
-    }
-    #addModal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 30;
-      background: rgba(0, 0, 0, 0.65);
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    #addModal.open {
-      display: flex;
-    }
-    .modal-card {
-      width: 100%;
-      max-width: 340px;
-      background: #161b22;
-      border: 1px solid rgba(255,255,255,0.18);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .modal-title {
-      font-size: 14px;
-      font-weight: 700;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .choice-box {
-      background: #21262d;
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 10px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .choice-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: #79c0ff;
-    }
-    .shapes-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-    #timeline {
-      position: fixed;
-      left: 10px;
-      right: 10px;
-      bottom: 10px;
-      z-index: 15;
-      background: rgba(22, 27, 34, 0.94);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      justify-content: space-between;
-    }
-    input[type="range"] {
-      flex: 1;
-      touch-action: pan-x;
-    }
-    #fileInput {
-      display: none;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0d1117" />
+<title>MauseTr 3D Animasyon Stüdyosu</title>
+<style>
+:root{
+  --panel:rgba(22,27,34,.95); --p2:#21262d; --p3:#2d333b; --line:rgba(255,255,255,.14);
+  --txt:#f0f6fc; --mut:#8b949e; --acc:#1f6feb; --acc2:#58a6ff; --ok:#238636; --ok2:#2ea043;
+  --key:#ffd33d; --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1117;color:var(--txt);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;overscroll-behavior:none;
+  user-select:none;-webkit-user-select:none;touch-action:none}
+input,select,textarea{user-select:text;-webkit-user-select:text}
+canvas#view{position:fixed;inset:0;display:block;touch-action:none;outline:none}
+button{font:inherit;background:var(--p2);color:var(--txt);border:1px solid var(--line);border-radius:9px;
+  padding:8px 10px;font-size:12px;font-weight:600;cursor:pointer;touch-action:manipulation}
+button:active{filter:brightness(1.3)}
+button.on{background:var(--acc);border-color:var(--acc2)}
+button.ok{background:var(--ok);border-color:var(--ok2)}
+button.danger{background:#3b1f20;border-color:#6e2b2c}
+button.rec{background:#b62324;border-color:#ff7b72}
+button:disabled{opacity:.35;pointer-events:none}
+
+#topbar{position:fixed;left:8px;right:8px;top:calc(8px + var(--safe-t));z-index:20;display:flex;align-items:center;
+  gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;backdrop-filter:blur(8px)}
+#topbar button{width:38px;height:36px;padding:0;font-size:16px;flex:0 0 auto}
+#selName{flex:1;min-width:0;text-align:center;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud{position:fixed;left:12px;top:calc(60px + var(--safe-t));z-index:12;font-size:11px;line-height:1.45;color:#c9d1d9;
+  background:rgba(13,17,23,.6);border-radius:8px;padding:4px 8px;pointer-events:none;white-space:pre}
+#recBadge{position:fixed;left:50%;top:calc(60px + var(--safe-t));transform:translateX(-50%);z-index:25;background:#b62324;
+  color:#fff;font-weight:800;font-size:12px;padding:4px 12px;border-radius:14px;display:none;pointer-events:none}
+#tools{position:fixed;right:8px;top:calc(64px + var(--safe-t));z-index:18;display:grid;grid-template-columns:44px;gap:6px;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px}
+#tools button{width:44px;height:42px;padding:0;font-size:18px}
+#tools .sep{grid-column:1/-1;height:1px;background:var(--line);margin:1px 0}
+@media (max-height:560px){#tools{grid-template-columns:repeat(2,44px)} #hud{display:none!important}}
+
+#timeline{position:fixed;left:8px;right:8px;bottom:calc(8px + var(--safe-b));z-index:20;background:var(--panel);
+  border:1px solid var(--line);border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;gap:6px;backdrop-filter:blur(8px)}
+.tl-head{display:flex;align-items:center;gap:5px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}
+.tl-head::-webkit-scrollbar{display:none}
+.tl-head button{min-width:36px;height:32px;padding:0 8px;font-size:14px;flex:0 0 auto}
+#timeLabel{margin-left:auto;padding-left:6px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tl-grid{display:flex}
+.labs{width:64px;flex:0 0 64px}
+.labs div{height:28px;line-height:28px;font-size:10px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.labs div:first-child{height:22px;line-height:22px}
+#areas{position:relative;flex:1;min-width:0;margin:0 14px;touch-action:none}
+.arow{position:relative;height:28px;border-top:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.03)}
+.arow.ruler{height:22px;background:transparent;border-top:0}
+.tick{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.16)}
+.tick span{position:absolute;top:2px;left:3px;font-size:9px;color:var(--mut)}
+#playhead{position:absolute;top:0;bottom:0;left:0;width:2px;margin-left:-1px;background:#ff5c5c;pointer-events:none;z-index:3}
+#playhead::before{content:'';position:absolute;top:0;left:-5px;border:6px solid transparent;border-top-color:#ff5c5c;border-bottom:0}
+.mk{position:absolute;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;z-index:2;touch-action:none}
+.mk::after{content:'';position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;transform:rotate(45deg);
+  background:#d29922;border:1px solid rgba(255,255,255,.35);border-radius:2px}
+.mk.sel::after{background:var(--key);box-shadow:0 0 0 2px rgba(255,255,255,.55)}
+.tl-info{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut);flex-wrap:wrap}
+.tl-info button{height:28px;padding:0 8px}
+.tl-info select{width:auto;padding:4px 6px;font-size:12px}
+.tl-info input{width:62px;padding:4px 6px;font-size:12px}
+.tl-info label{display:flex;align-items:center;gap:4px}
+#keyTime{min-width:70px;color:var(--key);font-weight:700}
+
+#panel{position:fixed;left:0;right:0;bottom:0;z-index:30;height:min(46vh,440px);background:#161b22;border-top:1px solid var(--line);
+  border-radius:16px 16px 0 0;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .22s ease;
+  padding-bottom:var(--safe-b)}
+#panel.open{transform:none}
+.tabs{display:flex;gap:4px;padding:8px 8px 0;align-items:center}
+.tabs button{flex:1;padding:7px 2px;font-size:11px}
+.tabs button.close{flex:0 0 38px}
+.tabc{flex:1;overflow:auto;padding:10px 12px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.tabc[hidden]{display:none}
+.empty{color:var(--mut);text-align:center;padding:22px 8px}
+.hint{color:var(--mut);font-size:11px;margin-top:8px;line-height:1.4}
+.ctl{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:12px}
+.ctl .lbl{flex:0 0 96px;color:var(--mut)}
+.ctl input[type=range]{flex:1;min-width:0;touch-action:pan-y;accent-color:var(--acc2)}
+.ctl .val{flex:0 0 42px;text-align:right;font-variant-numeric:tabular-nums}
+.ctl input[type=color]{width:50px;height:30px;padding:0;border:1px solid var(--line);border-radius:6px;background:none}
+.ctl.chk{gap:10px}
+.ctl.chk input{width:20px;height:20px;accent-color:var(--acc2);flex:0 0 auto}
+.ctl button{flex:1}
+input[type=number],input[type=text],select{background:#0d1117;color:var(--txt);border:1px solid var(--line);border-radius:8px;
+  padding:7px 8px;font-size:16px;width:100%;min-width:0;font-family:inherit}
+.xyz{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.grp{font-size:11px;font-weight:700;color:var(--acc2);margin:12px 0 4px;text-transform:uppercase;letter-spacing:.04em;
+  display:flex;justify-content:space-between;align-items:center}
+.grp label{display:flex;align-items:center;gap:5px;text-transform:none;letter-spacing:0;color:var(--txt);font-weight:600}
+.item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:var(--p2)}
+.item.sel{border-color:var(--acc2);background:#17304f}
+.item .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .badge{font-size:11px;color:var(--key)}
+.item .eye{width:36px;height:30px;padding:0}
+
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;padding:14px}
+.modal.open{display:flex}
+.card{width:100%;max-width:380px;max-height:88vh;overflow:auto;touch-action:pan-y;background:#161b22;border:1px solid var(--line);
+  border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.card h3{margin:0;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.grid3 button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;font-size:11px}
+.grid3 button b{font-size:22px;font-weight:400}
+.box{background:var(--p2);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.box .t{font-size:12px;font-weight:700;color:var(--acc2)}
+.menu button{width:100%;text-align:left;padding:11px 12px;font-size:13px}
+#toast{position:fixed;left:50%;top:calc(104px + var(--safe-t));transform:translateX(-50%);z-index:60;background:rgba(0,0,0,.82);
+  color:#fff;border:1px solid var(--line);padding:8px 14px;border-radius:20px;font-size:12px;max-width:88vw;text-align:center;
+  pointer-events:none;opacity:0;transition:opacity .2s}
+#toast.show{opacity:1}
+</style>
 </head>
 <body>
-  <div id="hud">
-    <div><b>FPS:</b> <span id="fps">0</span></div>
-    <div><b>Görünür Nesne:</b> <span id="visibleCount">0</span> / <span id="totalCount">0</span></div>
-    <div><b>Seçili:</b> <span id="selectedName">Kare 1</span></div>
+<canvas id="view"></canvas>
+
+<div id="topbar">
+  <button id="btnMenu" title="Proje menüsü">☰</button>
+  <button id="btnUndo" title="Geri al">↶</button>
+  <button id="btnRedo" title="Yinele">↷</button>
+  <div id="selName">Nesne seçilmedi</div>
+  <button id="btnPanel" title="Panel">⚙</button>
+</div>
+<div id="hud"></div>
+<div id="recBadge">● KAYIT</div>
+
+<div id="tools">
+  <button id="tSel" title="Seç / Kamera (Q)">✋</button>
+  <button id="tMove" class="on" title="Taşı (W)">✥</button>
+  <button id="tRot" title="Döndür (E)">⟳</button>
+  <button id="tScale" title="Ölçekle (R)">⤢</button>
+  <div class="sep"></div>
+  <button id="bAdd" class="ok" title="Ekle">＋</button>
+  <button id="bDup" title="Kopyala (Ctrl+D)">⧉</button>
+  <button id="bDel" class="danger" title="Sil (Delete)">🗑</button>
+  <button id="bFocus" title="Seçiliye odaklan (F)">◎</button>
+</div>
+
+<div id="timeline">
+  <div class="tl-head">
+    <button id="tlToggle" title="Zaman çizelgesini aç/kapat">▾</button>
+    <button id="btnStart" title="Başa dön">⏮</button>
+    <button id="btnPlay" title="Oynat / Durdur (Boşluk)">▶</button>
+    <button id="btnKey" title="Seçili nesneye keyframe ekle (K)">◆+</button>
+    <button id="btnCamKey" title="Kameraya keyframe ekle">📷+</button>
+    <button id="btnAuto" title="Otomatik keyframe">Oto</button>
+    <button id="btnLoop" class="on" title="Döngü">🔁</button>
+    <button id="btnRec" title="Animasyonu videoya kaydet">⏺</button>
+    <span id="timeLabel">0.00 / 5.0s</span>
   </div>
-
-  <div id="toolbar">
-    <button id="btnPlus" class="plus-btn">+ Ekle</button>
-    <button id="btnCamera" class="active">Kamera</button>
-    <button id="btnMove">Taşı</button>
-    <button id="btnRotate">Döndür</button>
-    <button id="btnCull">Görüş Odağı: AÇIK</button>
-  </div>
-
-  <div id="addModal">
-    <div class="modal-card">
-      <div class="modal-title">
-        <span>Sahneye Ekle</span>
-        <button id="btnCloseModal" style="padding:4px 8px;">✕</button>
-      </div>
-
-      <div class="choice-box">
-        <div class="choice-label">1. Envanter (Hazır Şekiller)</div>
-        <div class="shapes-row">
-          <button id="addSquare">Kare</button>
-          <button id="addTriangle">Üçgen</button>
-          <button id="addCylinder">Silindir</button>
-        </div>
-      </div>
-
-      <div class="choice-box">
-        <div class="choice-label">2. File (Cihazdan 3D Model Al)</div>
-        <button id="btnPickFile" style="background:#1f6feb;border-color:#58a6ff;">
-          📁 Dosyadan Model Seç (.glb / .gltf)
-        </button>
-        <input id="fileInput" type="file" accept=".glb,.gltf" />
+  <div id="tlBody">
+    <div class="tl-grid">
+      <div class="labs"><div>⏱ süre</div><div id="labObj">Nesne seç</div><div>📷 Kamera</div></div>
+      <div id="areas">
+        <div class="arow ruler" id="ruler"></div>
+        <div class="arow" id="trackObj"></div>
+        <div class="arow" id="trackCam"></div>
+        <div id="playhead"></div>
       </div>
     </div>
-  </div>
-
-  <div id="timeline">
-    <div class="row">
-      <button id="btnPlay">▶ Oynat</button>
-      <button id="btnKey">+ Keyframe</button>
-      <span id="timeLabel" style="font-size:12px;font-weight:700;">0.0s</span>
+    <div class="tl-info">
+      <span id="keyTime">Bir ◆ seç</span>
+      <select id="keyEase" disabled>
+        <option value="inout">Yumuşak</option>
+        <option value="linear">Doğrusal</option>
+        <option value="in">Yavaş başla</option>
+        <option value="out">Yavaş bitir</option>
+        <option value="step">Sabit (adım)</option>
+        <option value="bounce">Zıplama</option>
+      </select>
+      <button id="btnDelKey" class="danger" disabled>Key sil</button>
+      <label>Süre <input id="durInput" type="number" min="1" max="120" step="1" value="5" inputmode="decimal"> sn</label>
     </div>
-    <input id="scrub" type="range" min="0" max="4" step="0.05" value="0" />
   </div>
+</div>
 
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
-        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
-      }
+<div id="panel">
+  <div class="tabs">
+    <button data-tab="List" class="on">Nesneler</button>
+    <button data-tab="Tf">Dönüşüm</button>
+    <button data-tab="Props">Özellik</button>
+    <button data-tab="Scene">Sahne</button>
+    <button id="panelClose" class="close">✕</button>
+  </div>
+  <div id="tabList" class="tabc"></div>
+  <div id="tabTf" class="tabc" hidden>
+    <div id="tfEmpty" class="empty">Önce bir nesne seç.</div>
+    <div id="tfBody">
+      <label class="ctl"><span class="lbl">Ad</span><input id="inName" type="text" maxlength="40" /></label>
+      <div class="grp">Konum</div>
+      <div class="xyz">
+        <input id="px" type="number" step="0.1" inputmode="decimal" placeholder="X" />
+        <input id="py" type="number" step="0.1" inputmode="decimal" placeholder="Y" />
+        <input id="pz" type="number" step="0.1" inputmode="decimal" placeholder="Z" />
+      </div>
+      <div class="grp">Döndürme (°)</div>
+      <div class="xyz">
+        <input id="rx" type="number" step="5" inputmode="decimal" placeholder="X" />
+        <input id="ry" type="number" step="5" inputmode="decimal" placeholder="Y" />
+        <input id="rz" type="number" step="5" inputmode="decimal" placeholder="Z" />
+      </div>
+      <div class="grp"><span>Ölçek</span><label><input type="checkbox" id="uniScale" checked /> Eş ölçek</label></div>
+      <div class="xyz">
+        <input id="sx" type="number" step="0.1" inputmode="decimal" placeholder="X" />
+        <input id="sy" type="number" step="0.1" inputmode="decimal" placeholder="Y" />
+        <input id="sz" type="number" step="0.1" inputmode="decimal" placeholder="Z" />
+      </div>
+      <div class="row2">
+        <button id="btnGround">Zemine oturt</button>
+        <button id="btnResetT">Dönüşümü sıfırla</button>
+      </div>
+      <div class="row2">
+        <button id="btnClearKeys" class="danger" style="grid-column:1/-1">Bu nesnenin keyframe'lerini sil</button>
+      </div>
+      <div class="hint">İpucu: Döndürme alanına 720 yazarsan iki tam tur döner (birden fazla tur için değeri elle gir).</div>
+    </div>
+  </div>
+  <div id="tabProps" class="tabc" hidden></div>
+  <div id="tabScene" class="tabc" hidden>
+    <label class="ctl"><span class="lbl">Arka plan</span><input type="color" id="scBg" value="#10151c" /></label>
+    <label class="ctl"><span class="lbl">Ortam ışığı</span><input type="range" id="scAmb" min="0" max="4" step="0.05" value="1.8" /><span class="val" id="scAmbV">1.8</span></label>
+    <label class="ctl"><span class="lbl">Kalite</span>
+      <select id="scPR">
+        <option value="0.75">Düşük (hızlı)</option>
+        <option value="1">Orta</option>
+        <option value="1.5">Yüksek</option>
+        <option value="2">Çok yüksek</option>
+      </select></label>
+    <label class="ctl"><span class="lbl">Gizmo ekseni</span>
+      <select id="scSpace"><option value="world">Dünya</option><option value="local">Yerel</option></select></label>
+    <label class="ctl chk"><input type="checkbox" id="scGrid" /><span>Izgarayı göster</span></label>
+    <label class="ctl chk"><input type="checkbox" id="scShadow" /><span>Gölgeler</span></label>
+    <label class="ctl chk"><input type="checkbox" id="scSnap" /><span>Mıknatıs (adım adım taşı/döndür/ölçekle)</span></label>
+    <label class="ctl chk"><input type="checkbox" id="scCull" /><span>Görüş odağı kırpma (frustum culling)</span></label>
+    <label class="ctl chk"><input type="checkbox" id="scStats" /><span>İstatistikleri göster (FPS, çizim)</span></label>
+    <label class="ctl chk"><input type="checkbox" id="scCamAnim" /><span>Kamera animasyonunu oynat</span></label>
+  </div>
+</div>
+
+<div id="addModal" class="modal">
+  <div class="card">
+    <h3><span>Sahneye ekle</span><button id="addClose" style="padding:4px 10px">✕</button></h3>
+    <div class="box"><div class="t">Şekiller</div><div class="grid3" id="primGrid"></div></div>
+    <div class="box"><div class="t">Işıklar</div><div class="grid3" id="lightGrid"></div></div>
+    <div class="box">
+      <div class="t">Model dosyası</div>
+      <button id="btnPickModel" class="on">📁 Cihazdan seç (.glb / .gltf)</button>
+      <div class="hint" style="margin:0">Tek parça .glb en sorunsuzu. Modelin içindeki animasyonlar da gelir.</div>
+    </div>
+  </div>
+</div>
+
+<div id="menuModal" class="modal">
+  <div class="card menu">
+    <h3><span>Proje</span><button id="menuClose" style="padding:4px 10px">✕</button></h3>
+    <button id="mNew">🗒 Yeni proje</button>
+    <button id="mSave">💾 Projeyi kaydet (.json)</button>
+    <button id="mLoad">📂 Proje yükle</button>
+    <button id="mShot">🖼 Ekran görüntüsü (PNG)</button>
+    <button id="mRec">⏺ Animasyonu videoya kaydet</button>
+    <div class="hint">Sahne her değişiklikte tarayıcıya otomatik kaydedilir (modeller hariç). Modelli projeler için "Projeyi kaydet" kullan.</div>
+  </div>
+</div>
+
+<div id="restoreModal" class="modal">
+  <div class="card">
+    <h3><span>Önceki oturum bulundu</span></h3>
+    <div class="hint" style="margin:0">En son çalıştığın sahneyi geri yüklemek ister misin?</div>
+    <button id="rYes" class="on">Geri yükle</button>
+    <button id="rNo">Yeni başla</button>
+  </div>
+</div>
+
+<input type="file" id="fileModel" accept=".glb,.gltf,model/gltf-binary,model/gltf+json,application/octet-stream" hidden />
+<input type="file" id="fileProject" accept=".json,application/json" hidden />
+<input type="file" id="texInput" accept="image/*" hidden />
+<div id="toast"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { TransformControls } from 'three/addons/controls/TransformControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+
+/* =====================================================================
+   MauseTr 3D Animasyon Stüdyosu
+   ===================================================================== */
+
+/* ---------- Yardımcılar ---------- */
+const $ = (id) => document.getElementById(id);
+const clamp = THREE.MathUtils.clamp;
+const lerp = THREE.MathUtils.lerp;
+const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+const round = (n, d = 2) => { const p = 10 ** d; return Math.round(n * p) / p; };
+const fmtv = (v) => (Math.abs(v) >= 100 ? String(Math.round(v)) : String(round(v, 2)));
+const coarse = matchMedia('(pointer:coarse)').matches;
+const snapT = (t) => Math.round(t * 20) / 20;
+
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'style') e.style.cssText = v;
+    else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid === null || kid === undefined || kid === false) continue;
+    e.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return e;
+}
+
+let toastTimer = null;
+function toast(msg, ms = 1900) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+function download(blob, filename) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+
+function arrayBufferToBase64(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  const CH = 0x8000;
+  for (let i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  return btoa(bin);
+}
+function base64ToArrayBuffer(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+
+/* ---------- Sabitler ---------- */
+const PRIMS = {
+  cube:     { name: 'Küp',      icon: '🧊', col: '#58a6ff', geo: () => new THREE.BoxGeometry(1.5, 1.5, 1.5) },
+  sphere:   { name: 'Küre',     icon: '⚪', col: '#f78166', geo: () => new THREE.SphereGeometry(0.9, 48, 32) },
+  cylinder: { name: 'Silindir', icon: '🛢', col: '#3fb950', geo: () => new THREE.CylinderGeometry(0.8, 0.8, 1.8, 48) },
+  cone:     { name: 'Koni',     icon: '🔺', col: '#d2a8ff', geo: () => new THREE.ConeGeometry(0.9, 1.8, 48) },
+  pyramid:  { name: 'Piramit',  icon: '🔶', col: '#ffa657', geo: () => new THREE.ConeGeometry(1.1, 1.8, 4) },
+  prism:    { name: 'Üçgen',    icon: '🔻', col: '#ff7b72', geo: () => new THREE.CylinderGeometry(1, 1, 1.6, 3) },
+  plane:    { name: 'Düzlem',   icon: '▬',  col: '#8b949e', double: true, geo: () => { const g = new THREE.PlaneGeometry(4, 4); g.rotateX(-Math.PI / 2); return g; } },
+  torus:    { name: 'Simit',    icon: '🍩', col: '#79c0ff', geo: () => new THREE.TorusGeometry(0.8, 0.3, 24, 64) },
+  capsule:  { name: 'Kapsül',   icon: '💊', col: '#56d364', geo: () => new THREE.CapsuleGeometry(0.5, 1, 8, 24) },
+};
+const LIGHTS = {
+  point: { name: 'Nokta Işık', icon: '💡' },
+  dir:   { name: 'Yönlü Işık', icon: '☀️' },
+  spot:  { name: 'Spot Işık',  icon: '🔦' },
+};
+const EASE_FN = {
+  linear: (a) => a,
+  in: (a) => a * a,
+  out: (a) => 1 - (1 - a) * (1 - a),
+  inout: (a) => (a < 0.5 ? 2 * a * a : 1 - Math.pow(-2 * a + 2, 2) / 2),
+  step: (a) => (a >= 1 ? 1 : 0),
+  bounce: (a) => {
+    const n1 = 7.5625, d1 = 2.75;
+    if (a < 1 / d1) return n1 * a * a;
+    if (a < 2 / d1) return n1 * (a -= 1.5 / d1) * a + 0.75;
+    if (a < 2.5 / d1) return n1 * (a -= 2.25 / d1) * a + 0.9375;
+    return n1 * (a -= 2.625 / d1) * a + 0.984375;
+  },
+};
+const AUTOSAVE_KEY = 'mausetr3d_autosave_v1';
+const SHADOW_RES = coarse ? 1024 : 2048;
+
+/* ---------- Sahne, kamera, kontroller ---------- */
+const cfg = { bg: '#10151c', amb: 1.8, grid: true, shadows: true, cull: true, stats: true, snap: false, space: 'world', pr: 1.5 };
+
+const view = $('view');
+const renderer = new THREE.WebGLRenderer({ canvas: view, antialias: true, powerPreference: 'high-performance' });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(cfg.bg);
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.05, 600);
+camera.position.set(6.5, 5, 9);
+
+const controls = new OrbitControls(camera, view);
+controls.enableDamping = true;
+controls.dampingFactor = 0.09;
+controls.minDistance = 0.4;
+controls.maxDistance = 250;
+controls.target.set(0, 0.8, 0);
+controls.update();
+
+const hemi = new THREE.HemisphereLight(0xffffff, 0x4a5568, cfg.amb);
+scene.add(hemi);
+
+const grid = new THREE.GridHelper(60, 60, 0x44505e, 0x242c36);
+scene.add(grid);
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.ShadowMaterial({ opacity: 0.38 }));
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.012;
+ground.receiveShadow = true;
+scene.add(ground);
+
+const tc = new TransformControls(camera, view);
+tc.size = coarse ? 1.25 : 1.0;
+const tcHelper = tc.getHelper ? tc.getHelper() : tc;
+scene.add(tcHelper);
+
+const selBox = new THREE.BoxHelper(new THREE.Object3D(), 0xffd33d);
+selBox.material.depthTest = false;
+selBox.material.transparent = true;
+selBox.renderOrder = 998;
+selBox.visible = false;
+scene.add(selBox);
+
+const gltfLoader = new GLTFLoader();
+const draco = new DRACOLoader();
+draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
+gltfLoader.setDRACOLoader(draco);
+
+/* ---------- Durum ---------- */
+const objects = [];              // sahnedeki düzenlenebilir üst düzey nesneler
+const byId = new Map();
+const camTrack = { keys: [] };   // kamera keyframe'leri
+const counters = {};
+const texStore = new Map();      // doku id -> dataURL
+const origMaps = new WeakMap();  // malzeme -> özgün doku
+const hist = [];
+let hIdx = -1;
+let idCounter = 1, texCounter = 1, spawnIdx = 0;
+let selected = null, selKey = null;
+let mode = 'translate';
+let duration = 5, curTime = 0;
+let playing = false, loop = true, autoKey = false, camAnim = true;
+let recording = false, recorder = null, recChunks = [], recStart = 0, loopBeforeRec = true;
+let autosaveOn = false, autosaveTimer = null;
+
+function nextName(base) {
+  counters[base] = (counters[base] || 0) + 1;
+  return `${base} ${counters[base]}`;
+}
+function newEd(kind, extra) {
+  return Object.assign({ id: idCounter++, kind, name: '', keys: [], mat: null, cast: true, recv: true }, extra);
+}
+function eachMesh(obj, fn) { obj.traverse((c) => { if (c.isMesh) fn(c); }); }
+function eachMat(obj, fn) {
+  eachMesh(obj, (m) => (Array.isArray(m.material) ? m.material : [m.material]).forEach(fn));
+}
+
+/* ---------- Materyal ---------- */
+function firstMat(obj) { let r = null; eachMat(obj, (m) => { if (!r) r = m; }); return r; }
+
+function matGet(obj, key) {
+  const u = obj.ed.mat;
+  if (u && u[key] !== undefined && u[key] !== null) return u[key];
+  const m = firstMat(obj);
+  switch (key) {
+    case 'color': return m && m.color ? '#' + m.color.getHexString() : '#ffffff';
+    case 'metal': return m && m.metalness !== undefined ? m.metalness : 0;
+    case 'rough': return m && m.roughness !== undefined ? m.roughness : 1;
+    case 'opacity': return m ? m.opacity : 1;
+    case 'emissive': return m && m.emissive ? '#' + m.emissive.getHexString() : '#000000';
+    case 'emInt': return m && m.emissiveIntensity !== undefined ? m.emissiveIntensity : 1;
+    case 'wire': return m ? !!m.wireframe : false;
+    case 'rep': return 1;
+    default: return null;
+  }
+}
+function matSet(obj, key, val) {
+  if (!obj.ed.mat) obj.ed.mat = {};
+  obj.ed.mat[key] = val;
+  applyMat(obj);
+}
+
+function objTexture(obj, id) {
+  const c = obj.ed._tex;
+  if (c && c.id === id) return c.tex;
+  const tex = new THREE.TextureLoader().load(texStore.get(id));
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  obj.ed._tex = { id, tex };
+  return tex;
+}
+
+function applyMat(obj) {
+  const u = obj.ed.mat;
+  if (!u) return;
+  eachMat(obj, (m) => {
+    if (u.color !== undefined && m.color) m.color.set(u.color);
+    if (u.metal !== undefined && m.metalness !== undefined) m.metalness = u.metal;
+    if (u.rough !== undefined && m.roughness !== undefined) m.roughness = u.rough;
+    if (u.opacity !== undefined) {
+      m.opacity = u.opacity;
+      const tr = u.opacity < 0.999;
+      if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; }
     }
-  </script>
-
-  <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0d1117);
-
-    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 250);
-    camera.position.set(0, 7, 13);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-    renderer.shadowMap.enabled = false;
-    document.body.appendChild(renderer.domElement);
-
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.08;
-
-    scene.add(new THREE.AmbientLight(0xffffff, 1.2));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
-    dirLight.position.set(8, 18, 10);
-    scene.add(dirLight);
-
-    const grid = new THREE.GridHelper(36, 36, 0x30363d, 0x161b22);
-    scene.add(grid);
-
-    // Sahnedeki tüm nesneler ve her birinin keyframe listesi
-    const objectsList = [];
-    let selectedObj = null;
-    let objCounter = 1;
-
-    function createShapeObject(type) {
-      let geo, mat, name;
-      if (type === 'square') {
-        geo = new THREE.BoxGeometry(1.5, 1.5, 1.5);
-        mat = new THREE.MeshStandardMaterial({ color: 0x58a6ff });
-        name = `Kare ${objCounter++}`;
-      } else if (type === 'triangle') {
-        geo = new THREE.ConeGeometry(1.0, 1.8, 4);
-        mat = new THREE.MeshStandardMaterial({ color: 0xf78166 });
-        name = `Üçgen ${objCounter++}`;
-      } else {
-        geo = new THREE.CylinderGeometry(0.8, 0.8, 1.8, 16);
-        mat = new THREE.MeshStandardMaterial({ color: 0x3fb950 });
-        name = `Silindir ${objCounter++}`;
-      }
-
-      const mesh = new THREE.Mesh(geo, mat);
-      const offsetX = (objectsList.length % 5 - 2) * 2.2;
-      const offsetZ = Math.floor(objectsList.length / 5) * -2.2;
-      mesh.position.set(offsetX, 0.9, offsetZ);
-      mesh.userData = {
-        name,
-        keyframes: [
-          { t: 0, pos: [...mesh.position.toArray()], rot: [...mesh.rotation.toArray()] },
-          { t: 2, pos: [offsetX, 2.2, offsetZ], rot: [0, Math.PI, 0] }
-        ]
-      };
-
-      scene.add(mesh);
-      objectsList.push(mesh);
-      selectObject(mesh);
-      updateTotalCount();
+    if (u.emissive !== undefined && m.emissive) m.emissive.set(u.emissive);
+    if (u.emInt !== undefined && m.emissiveIntensity !== undefined) m.emissiveIntensity = u.emInt;
+    if (u.wire !== undefined) m.wireframe = !!u.wire;
+    if (u.tex) {
+      if (!origMaps.has(m)) origMaps.set(m, m.map || null);
+      const tex = objTexture(obj, u.tex);
+      tex.repeat.set(u.rep || 1, u.rep || 1);
+      if (m.map !== tex) { m.map = tex; m.needsUpdate = true; }
+    } else if (origMaps.has(m)) {
+      const orig = origMaps.get(m);
+      origMaps.delete(m);
+      if (m.map !== orig) { m.map = orig; m.needsUpdate = true; }
     }
+  });
+}
 
-    function selectObject(obj) {
-      selectedObj = obj;
-      document.getElementById('selectedName').textContent = obj ? obj.userData.name : 'Yok';
-    }
+function applyShadowFlags(o) {
+  if (o.ed.kind === 'light') return;
+  eachMesh(o, (m) => { m.castShadow = o.ed.cast !== false; m.receiveShadow = o.ed.recv !== false; });
+}
+function applyCull(o) {
+  o.traverse((c) => { if (c.isMesh) c.frustumCulled = c.isSkinnedMesh ? false : cfg.cull; });
+}
 
-    function updateTotalCount() {
-      document.getElementById('totalCount').textContent = objectsList.length;
-    }
+function applyLight(o) {
+  const ed = o.ed;
+  if (ed.kind !== 'light' || !ed.light) return;
+  const L = ed.light, l = ed.lightObj;
+  l.color.set(L.color);
+  l.intensity = L.intensity;
+  if (ed.type === 'spot') { l.angle = L.angle; l.penumbra = L.penumbra; }
+  l.castShadow = !!L.shadow && cfg.shadows && ed.type !== 'point';
+  ed.proxy.material.color.set(L.color);
+}
 
-    // Başlangıçta bir kare ekleyelim
-    createShapeObject('square');
+/* ---------- Nesne üretimi ---------- */
+function makePrim(type, name) {
+  const p = PRIMS[type];
+  const material = new THREE.MeshStandardMaterial({
+    color: p.col, metalness: 0.1, roughness: 0.55, side: p.double ? THREE.DoubleSide : THREE.FrontSide,
+  });
+  const mesh = new THREE.Mesh(p.geo(), material);
+  mesh.ed = newEd('prim', {
+    type, name: name || nextName(p.name),
+    mat: { color: p.col, metal: 0.1, rough: 0.55, opacity: 1, emissive: '#000000', emInt: 1, wire: false, tex: null, rep: 1 },
+  });
+  mesh.name = mesh.ed.name;
+  applyShadowFlags(mesh);
+  applyCull(mesh);
+  return mesh;
+}
 
-    // Dosyadan GLB/GLTF model yükleme
-    const gltfLoader = new GLTFLoader();
-    const fileInput = document.getElementById('fileInput');
+function makeLight(type, data, name) {
+  const g = new THREE.Group();
+  const L = data
+    ? JSON.parse(JSON.stringify(data))
+    : { type, color: '#ffffff', intensity: type === 'point' ? 80 : type === 'spot' ? 220 : 3.2, angle: 0.6, penumbra: 0.35, shadow: type !== 'point' };
+  const pm = new THREE.MeshBasicMaterial({ color: L.color });
+  let light, proxy;
+  if (type === 'point') {
+    light = new THREE.PointLight(0xffffff, 1, 0, 2);
+    proxy = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 12), pm);
+  } else if (type === 'dir') {
+    light = new THREE.DirectionalLight(0xffffff, 1);
+    proxy = new THREE.Mesh(new THREE.OctahedronGeometry(0.28), pm);
+    proxy.add(new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.55, 12).rotateX(Math.PI / 2).translate(0, 0, 0.6), pm));
+    const sc = light.shadow.camera;
+    sc.left = -14; sc.right = 14; sc.top = 14; sc.bottom = -14; sc.near = 0.5; sc.far = 80;
+    sc.updateProjectionMatrix();
+  } else {
+    light = new THREE.SpotLight(0xffffff, 1, 0, 0.6, 0.3, 2);
+    proxy = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.5, 16).rotateX(Math.PI / 2), pm);
+    light.shadow.camera.near = 0.5;
+    light.shadow.camera.far = 60;
+  }
+  if (type !== 'point') {
+    light.shadow.mapSize.set(SHADOW_RES, SHADOW_RES);
+    light.shadow.bias = -0.0004;
+    light.shadow.normalBias = 0.03;
+    light.target.position.set(0, 0, 1);
+    g.add(light.target);
+  }
+  g.add(light, proxy);
+  const ed = newEd('light', { type, name: name || nextName(LIGHTS[type].name), light: L, lightObj: light, proxy });
+  g.ed = ed;
+  g.name = ed.name;
+  if (!data) {
+    const t = controls.target;
+    g.position.set(t.x + 3, 5, t.z + 3);
+    g.lookAt(t.x, 0, t.z);
+  }
+  applyLight(g);
+  applyCull(g);
+  return g;
+}
 
-    document.getElementById('btnPickFile').onclick = () => fileInput.click();
+async function makeModel(buf, name) {
+  const gltf = await new Promise((res, rej) => gltfLoader.parse(buf, '', res, rej));
+  const root = new THREE.Group();
+  const inner = gltf.scene;
+  const box = new THREE.Box3().setFromObject(inner);
+  const size = box.getSize(new THREE.Vector3());
+  const maxDim = Math.max(size.x, size.y, size.z) || 1;
+  let scaled = false;
+  if (maxDim > 10 || maxDim < 0.5) { inner.scale.multiplyScalar(3 / maxDim); scaled = true; }
+  inner.updateMatrixWorld(true);
+  const b2 = new THREE.Box3().setFromObject(inner);
+  const c = b2.getCenter(new THREE.Vector3());
+  inner.position.set(-c.x, -b2.min.y, -c.z);
+  root.add(inner);
+  const clips = gltf.animations || [];
+  root.ed = newEd('model', {
+    name: name || 'Model', glb: buf, clips,
+    clip: { idx: clips.length ? 0 : -1, on: clips.length > 0, speed: 1 },
+    scaledNote: scaled,
+  });
+  root.name = root.ed.name;
+  if (clips.length) root.ed.mixer = new THREE.AnimationMixer(root);
+  eachMesh(root, (m) => { m.castShadow = true; m.receiveShadow = true; });
+  applyCull(root);
+  applyClipState(root);
+  return root;
+}
 
-    fileInput.onchange = (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const url = URL.createObjectURL(file);
-      gltfLoader.load(
-        url,
-        (gltf) => {
-          const model = gltf.scene;
-          model.position.set(0, 0, 0);
-          model.userData = {
-            name: file.name.replace(/\.(glb|gltf)$/i, ''),
-            keyframes: [
-              { t: 0, pos: [0, 0, 0], rot: [0, 0, 0] }
-            ]
-          };
-          scene.add(model);
-          objectsList.push(model);
-          selectObject(model);
-          updateTotalCount();
-          document.getElementById('addModal').classList.remove('open');
-          URL.revokeObjectURL(url);
-        },
-        undefined,
-        () => {
-          alert('Model yüklenemedi. Lütfen geçerli bir .glb veya .gltf dosyası seç.');
-          URL.revokeObjectURL(url);
-        }
-      );
-      fileInput.value = '';
-    };
+function applyClipState(o) {
+  const ed = o.ed;
+  if (!ed.mixer) return;
+  ed.mixer.setTime(0);
+  ed.mixer.stopAllAction();
+  if (ed.clip.on && ed.clip.idx >= 0 && ed.clips[ed.clip.idx]) {
+    ed.mixer.clipAction(ed.clips[ed.clip.idx]).play();
+    ed.mixer.setTime(curTime * ed.clip.speed);
+  }
+}
 
-    // Modal ve envanter butonları
-    const addModal = document.getElementById('addModal');
-    document.getElementById('btnPlus').onclick = () => addModal.classList.add('open');
-    document.getElementById('btnCloseModal').onclick = () => addModal.classList.remove('open');
+function placeNew(o) {
+  o.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(o);
+  const lift = box.isEmpty() ? 0 : -box.min.y;
+  const n = spawnIdx++;
+  const a = n * 2.399963, r = 1.7 * Math.sqrt(n);
+  o.position.set(controls.target.x + Math.cos(a) * r, lift + 0.01, controls.target.z + Math.sin(a) * r);
+}
 
-    document.getElementById('addSquare').onclick = () => { createShapeObject('square'); addModal.classList.remove('open'); };
-    document.getElementById('addTriangle').onclick = () => { createShapeObject('triangle'); addModal.classList.remove('open'); };
-    document.getElementById('addCylinder').onclick = () => { createShapeObject('cylinder'); addModal.classList.remove('open'); };
+function addObject(o, opts = {}) {
+  const { place = true, selectIt = true } = opts;
+  if (place) placeNew(o);
+  scene.add(o);
+  objects.push(o);
+  byId.set(o.ed.id, o);
+  if (selectIt) select(o); else refreshList();
+}
 
-    // Mod yönetimi
-    let mode = 'camera'; // 'camera' | 'move' | 'rotate'
-    const btnCamera = document.getElementById('btnCamera');
-    const btnMove = document.getElementById('btnMove');
-    const btnRotate = document.getElementById('btnRotate');
+/* ---------- Seçim ve gizmo ---------- */
+function iconOf(o) {
+  const ed = o.ed;
+  if (ed.kind === 'prim') return PRIMS[ed.type].icon;
+  if (ed.kind === 'light') return LIGHTS[ed.type].icon;
+  return '📦';
+}
 
-    function setMode(newMode) {
-      mode = newMode;
-      controls.enabled = (mode === 'camera');
-      btnCamera.classList.toggle('active', mode === 'camera');
-      btnMove.classList.toggle('active', mode === 'move');
-      btnRotate.classList.toggle('active', mode === 'rotate');
-    }
+function syncGizmo() {
+  if (selected && mode !== 'select') { tc.attach(selected); tc.setMode(mode); }
+  else tc.detach();
+}
 
-    btnCamera.onclick = () => setMode('camera');
-    btnMove.onclick = () => setMode('move');
-    btnRotate.onclick = () => setMode('rotate');
+function select(o) {
+  selected = o || null;
+  selKey = null;
+  if (selected) { selBox.setFromObject(selected); selBox.visible = true; }
+  else selBox.visible = false;
+  syncGizmo();
+  $('selName').textContent = selected ? selected.ed.name : 'Nesne seçilmedi';
+  refreshList();
+  buildProps();
+  refreshTransformInputs();
+  buildTrack();
+}
 
-    // Dokunmatik seçme, taşıma ve döndürme
-    const raycaster = new THREE.Raycaster();
-    const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.9);
-    const hitPoint = new THREE.Vector3();
-    let lastX = null;
+function setMode(m) {
+  mode = m;
+  $('tSel').classList.toggle('on', m === 'select');
+  $('tMove').classList.toggle('on', m === 'translate');
+  $('tRot').classList.toggle('on', m === 'rotate');
+  $('tScale').classList.toggle('on', m === 'scale');
+  syncGizmo();
+}
 
-    function getNDC(e) {
-      const rect = renderer.domElement.getBoundingClientRect();
-      return new THREE.Vector2(
-        ((e.clientX - rect.left) / rect.width) * 2 - 1,
-        -((e.clientY - rect.top) / rect.height) * 2 + 1
-      );
-    }
+function applySnap() {
+  tc.setTranslationSnap(cfg.snap ? 0.25 : null);
+  tc.setRotationSnap(cfg.snap ? 15 * D2R : null);
+  tc.setScaleSnap(cfg.snap ? 0.1 : null);
+}
 
-    renderer.domElement.addEventListener('pointerdown', (e) => {
-      lastX = e.clientX;
-      raycaster.setFromCamera(getNDC(e), camera);
-      const hits = raycaster.intersectObjects(objectsList, true);
-      if (hits.length > 0) {
-        let target = hits[0].object;
-        while (target.parent && !objectsList.includes(target)) {
-          target = target.parent;
-        }
-        if (objectsList.includes(target)) {
-          selectObject(target);
-        }
-      }
+function deleteSelected() {
+  if (!selected) return;
+  const o = selected;
+  scene.remove(o);
+  objects.splice(objects.indexOf(o), 1);
+  select(null);
+  commit();
+}
+
+function duplicateSelected() {
+  const src = selected;
+  if (!src) return;
+  const ed = src.ed;
+  let c;
+  if (ed.kind === 'prim') {
+    c = makePrim(ed.type, ed.name + ' kopya');
+    c.ed.mat = JSON.parse(JSON.stringify(ed.mat));
+  } else if (ed.kind === 'light') {
+    c = makeLight(ed.type, ed.light, ed.name + ' kopya');
+  } else {
+    c = SkeletonUtils.clone(src);
+    c.traverse((n) => {
+      if (n.isMesh) n.material = Array.isArray(n.material) ? n.material.map((x) => x.clone()) : n.material.clone();
     });
-
-    renderer.domElement.addEventListener('pointermove', (e) => {
-      if (!selectedObj) return;
-      if (e.pointerType === 'mouse' && e.buttons === 0) return;
-
-      if (mode === 'move') {
-        raycaster.setFromCamera(getNDC(e), camera);
-        if (raycaster.ray.intersectPlane(groundPlane, hitPoint)) {
-          selectedObj.position.x = THREE.MathUtils.clamp(hitPoint.x, -16, 16);
-          selectedObj.position.z = THREE.MathUtils.clamp(hitPoint.z, -16, 16);
-        }
-      } else if (mode === 'rotate' && lastX !== null) {
-        const dx = e.clientX - lastX;
-        selectedObj.rotation.y += dx * 0.015;
-        lastX = e.clientX;
-      }
+    c.ed = newEd('model', {
+      name: ed.name + ' kopya', glb: ed.glb, clips: ed.clips, clip: { ...ed.clip },
+      mat: ed.mat ? JSON.parse(JSON.stringify(ed.mat)) : null,
     });
+    c.name = c.ed.name;
+    if (ed.clips.length) c.ed.mixer = new THREE.AnimationMixer(c);
+    applyCull(c);
+  }
+  const dx = 1.2;
+  c.position.copy(src.position); c.position.x += dx;
+  c.rotation.copy(src.rotation);
+  c.scale.copy(src.scale);
+  c.visible = src.visible;
+  c.ed.cast = ed.cast; c.ed.recv = ed.recv;
+  c.ed.keys = JSON.parse(JSON.stringify(ed.keys)).map((k) => { k.pos[0] += dx; return k; });
+  if (ed.kind !== 'light') { applyMat(c); applyShadowFlags(c); }
+  if (ed.kind === 'model') applyClipState(c);
+  addObject(c, { place: false });
+  commit();
+  toast('Kopyalandı');
+}
 
-    // Görüş odağı (Frustum Culling)
-    let cullEnabled = true;
-    const frustum = new THREE.Frustum();
-    const projMatrix = new THREE.Matrix4();
-    const box = new THREE.Box3();
-    const sphere = new THREE.Sphere();
+function focusSelected() {
+  const o = selected;
+  if (!o) { toast('Önce bir nesne seç'); return; }
+  const box = new THREE.Box3().setFromObject(o);
+  if (box.isEmpty()) return;
+  const center = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3());
+  const dist = Math.max(size.x, size.y, size.z) * 2.2 + 1.8;
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  controls.target.copy(center);
+  camera.position.copy(center).addScaledVector(dir, dist);
+  controls.update();
+}
 
-    const btnCull = document.getElementById('btnCull');
-    btnCull.onclick = () => {
-      cullEnabled = !cullEnabled;
-      btnCull.textContent = `Görüş Odağı: ${cullEnabled ? 'AÇIK' : 'KAPALI'}`;
+/* ---------- Animasyon: keyframe, örnekleme ---------- */
+function sortKeys(keys) { keys.sort((a, b) => a.t - b.t); }
+
+function wrapPi(d) { return d - Math.PI * 2 * Math.floor((d + Math.PI) / (Math.PI * 2)); }
+function bestEuler(rot, prev) {
+  if (rot.some((v) => Math.abs(v) > Math.PI + 1e-6)) return rot.slice(); // elle girilmiş çoklu tur
+  const alt = [rot[0] + Math.PI, Math.PI - rot[1], rot[2] + Math.PI];
+  const cands = [rot, alt].map((c) => c.map((v, i) => prev[i] + wrapPi(v - prev[i])));
+  const dist = (c) => c.reduce((s, v, i) => s + (v - prev[i]) ** 2, 0);
+  return dist(cands[0]) <= dist(cands[1]) ? cands[0] : cands[1];
+}
+function neighborRot(keys, t) {
+  let prev = null, next = null;
+  for (const k of keys) {
+    if (k.t < t - 0.03) prev = k;
+    else if (k.t > t + 0.03 && !next) next = k;
+  }
+  const k = prev || next;
+  return k ? k.rot : [0, 0, 0];
+}
+
+function recordKey(o, t = curTime) {
+  const ed = o.ed;
+  const rot = bestEuler([o.rotation.x, o.rotation.y, o.rotation.z], neighborRot(ed.keys, t));
+  const key = {
+    t: round(t, 2),
+    pos: [o.position.x, o.position.y, o.position.z].map((v) => round(v, 4)),
+    rot: rot.map((v) => round(v, 5)),
+    scl: [o.scale.x, o.scale.y, o.scale.z].map((v) => round(v, 4)),
+    ease: 'inout',
+  };
+  const i = ed.keys.findIndex((k) => Math.abs(k.t - key.t) < 0.03);
+  if (i >= 0) { key.ease = ed.keys[i].ease || 'inout'; ed.keys[i] = key; } else ed.keys.push(key);
+  sortKeys(ed.keys);
+  selKey = { owner: ed, key };
+  buildTrack();
+  refreshList();
+}
+
+function recordCamKey(t = curTime) {
+  const key = {
+    t: round(t, 2),
+    pos: camera.position.toArray().map((v) => round(v, 4)),
+    tgt: controls.target.toArray().map((v) => round(v, 4)),
+    ease: 'inout',
+  };
+  const i = camTrack.keys.findIndex((k) => Math.abs(k.t - key.t) < 0.03);
+  if (i >= 0) { key.ease = camTrack.keys[i].ease || 'inout'; camTrack.keys[i] = key; } else camTrack.keys.push(key);
+  sortKeys(camTrack.keys);
+  selKey = { owner: camTrack, key };
+  buildTrack();
+}
+
+function sampleKeys(keys, t) {
+  const n = keys.length;
+  if (!n) return null;
+  if (t <= keys[0].t) return { a: keys[0], b: keys[0], f: 0 };
+  if (t >= keys[n - 1].t) return { a: keys[n - 1], b: keys[n - 1], f: 0 };
+  for (let i = 0; i < n - 1; i++) {
+    const k1 = keys[i], k2 = keys[i + 1];
+    if (t >= k1.t && t <= k2.t) {
+      const span = k2.t - k1.t || 1;
+      const f = (EASE_FN[k1.ease] || EASE_FN.linear)((t - k1.t) / span);
+      return { a: k1, b: k2, f };
+    }
+  }
+  return null;
+}
+
+function applyAnimationAt(t) {
+  for (const o of objects) {
+    const ed = o.ed;
+    const s = sampleKeys(ed.keys, t);
+    if (s) {
+      const { a, b, f } = s;
+      o.position.set(lerp(a.pos[0], b.pos[0], f), lerp(a.pos[1], b.pos[1], f), lerp(a.pos[2], b.pos[2], f));
+      o.rotation.set(lerp(a.rot[0], b.rot[0], f), lerp(a.rot[1], b.rot[1], f), lerp(a.rot[2], b.rot[2], f));
+      o.scale.set(lerp(a.scl[0], b.scl[0], f), lerp(a.scl[1], b.scl[1], f), lerp(a.scl[2], b.scl[2], f));
+    }
+    if (ed.mixer && ed.clip && ed.clip.on && ed.clip.idx >= 0) ed.mixer.setTime(t * ed.clip.speed);
+  }
+  if (camAnim && camTrack.keys.length) {
+    const s = sampleKeys(camTrack.keys, t);
+    if (s) {
+      const { a, b, f } = s;
+      camera.position.set(lerp(a.pos[0], b.pos[0], f), lerp(a.pos[1], b.pos[1], f), lerp(a.pos[2], b.pos[2], f));
+      controls.target.set(lerp(a.tgt[0], b.tgt[0], f), lerp(a.tgt[1], b.tgt[1], f), lerp(a.tgt[2], b.tgt[2], f));
+    }
+  }
+}
+
+/* ---------- Zaman çizelgesi arayüzü ---------- */
+function updatePlayhead() {
+  $('playhead').style.left = (curTime / duration) * 100 + '%';
+  $('timeLabel').textContent = `${curTime.toFixed(2)} / ${duration.toFixed(1)}s`;
+}
+function updatePlayUI() {
+  $('btnPlay').textContent = playing ? '⏸' : '▶';
+  $('btnPlay').classList.toggle('on', playing);
+}
+function setTime(t, apply = true) {
+  curTime = clamp(t, 0, duration);
+  updatePlayhead();
+  if (apply) { applyAnimationAt(curTime); refreshTransformInputs(); }
+}
+function setDuration(d) {
+  let maxKey = 0;
+  objects.forEach((o) => o.ed.keys.forEach((k) => { if (k.t > maxKey) maxKey = k.t; }));
+  camTrack.keys.forEach((k) => { if (k.t > maxKey) maxKey = k.t; });
+  duration = clamp(Math.max(d, Math.ceil(maxKey * 10) / 10), 1, 120);
+  $('durInput').value = duration;
+  curTime = Math.min(curTime, duration);
+  buildRuler(); buildTrack(); updatePlayhead();
+}
+
+function buildRuler() {
+  const r = $('ruler');
+  r.innerHTML = '';
+  const step = duration <= 6 ? 0.5 : duration <= 20 ? 1 : duration <= 60 ? 5 : 10;
+  for (let t = 0; t <= duration + 1e-6; t += step) {
+    const tk = h('div', { class: 'tick' });
+    tk.style.left = (t / duration) * 100 + '%';
+    if (Number.isInteger(t)) tk.append(h('span', {}, String(t)));
+    r.append(tk);
+  }
+}
+
+function buildTrack() {
+  const to = $('trackObj'), tcm = $('trackCam');
+  to.innerHTML = ''; tcm.innerHTML = '';
+  $('labObj').textContent = selected ? selected.ed.name : 'Nesne seç';
+  if (selected) selected.ed.keys.forEach((k) => to.append(makeMarker(selected.ed, k)));
+  camTrack.keys.forEach((k) => tcm.append(makeMarker(camTrack, k)));
+  updateKeyInfo();
+}
+
+function makeMarker(owner, key) {
+  const d = h('div', { class: 'mk' + (selKey && selKey.key === key ? ' sel' : '') });
+  d.style.left = (key.t / duration) * 100 + '%';
+  d.addEventListener('pointerdown', (e) => markerDown(e, owner, key, d));
+  return d;
+}
+
+function updateKeyInfo() {
+  const has = !!selKey;
+  $('keyEase').disabled = !has;
+  $('btnDelKey').disabled = !has;
+  $('keyTime').textContent = has ? `◆ ${selKey.key.t.toFixed(2)}s` : 'Bir ◆ seç';
+  if (has) $('keyEase').value = selKey.key.ease || 'inout';
+}
+
+function markerDown(e, owner, key, el) {
+  e.stopPropagation();
+  e.preventDefault();
+  try { el.setPointerCapture(e.pointerId); } catch (err) { /* yoksay */ }
+  document.querySelectorAll('.mk.sel').forEach((n) => n.classList.remove('sel'));
+  el.classList.add('sel');
+  selKey = { owner, key };
+  updateKeyInfo();
+  const sx = e.clientX;
+  let moved = false;
+  const rect = $('areas').getBoundingClientRect();
+  const move = (ev) => {
+    if (!moved && Math.abs(ev.clientX - sx) < 5) return;
+    moved = true;
+    key.t = clamp(snapT(((ev.clientX - rect.left) / rect.width) * duration), 0, duration);
+    el.style.left = (key.t / duration) * 100 + '%';
+    $('keyTime').textContent = `◆ ${key.t.toFixed(2)}s`;
+  };
+  const up = () => {
+    el.removeEventListener('pointermove', move);
+    el.removeEventListener('pointerup', up);
+    el.removeEventListener('pointercancel', up);
+    if (moved) {
+      owner.keys = owner.keys.filter((k) => k === key || Math.abs(k.t - key.t) > 0.03);
+      sortKeys(owner.keys);
+      commit();
+    } else {
+      setTime(key.t);
+    }
+    buildTrack();
+    refreshList();
+  };
+  el.addEventListener('pointermove', move);
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
+}
+
+let scrubbing = false;
+const areas = $('areas');
+function scrubTo(cx) {
+  const r = areas.getBoundingClientRect();
+  playing = false;
+  updatePlayUI();
+  setTime(snapT(((cx - r.left) / r.width) * duration));
+}
+areas.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.mk')) return;
+  scrubbing = true;
+  try { areas.setPointerCapture(e.pointerId); } catch (err) { /* yoksay */ }
+  scrubTo(e.clientX);
+});
+areas.addEventListener('pointermove', (e) => { if (scrubbing) scrubTo(e.clientX); });
+areas.addEventListener('pointerup', () => { scrubbing = false; });
+areas.addEventListener('pointercancel', () => { scrubbing = false; });
+
+function togglePlay() {
+  if (recording) return;
+  if (playing) playing = false;
+  else { if (curTime >= duration - 1e-3) setTime(0); playing = true; }
+  updatePlayUI();
+}
+
+$('btnPlay').onclick = togglePlay;
+$('btnStart').onclick = () => { playing = false; updatePlayUI(); setTime(0); };
+$('btnKey').onclick = () => {
+  if (!selected) { toast('Önce bir nesne seç'); return; }
+  recordKey(selected);
+  commit();
+  toast(`Keyframe eklendi (${curTime.toFixed(2)}s)`);
+};
+$('btnCamKey').onclick = () => { recordCamKey(); commit(); toast(`Kamera keyframe eklendi (${curTime.toFixed(2)}s)`); };
+$('btnAuto').onclick = () => {
+  autoKey = !autoKey;
+  $('btnAuto').classList.toggle('rec', autoKey);
+  toast(autoKey ? 'Oto-Key AÇIK: taşıdıkça keyframe kaydedilir' : 'Oto-Key kapalı');
+};
+$('btnLoop').onclick = () => { loop = !loop; $('btnLoop').classList.toggle('on', loop); };
+$('btnRec').onclick = () => toggleRecording();
+$('tlToggle').onclick = () => {
+  const b = $('tlBody');
+  const hide = b.style.display !== 'none';
+  b.style.display = hide ? 'none' : '';
+  $('tlToggle').textContent = hide ? '▴' : '▾';
+  layoutViewport();
+};
+$('keyEase').onchange = () => { if (!selKey) return; selKey.key.ease = $('keyEase').value; commit(); };
+$('btnDelKey').onclick = () => {
+  if (!selKey) return;
+  const keys = selKey.owner.keys;
+  const i = keys.indexOf(selKey.key);
+  if (i >= 0) keys.splice(i, 1);
+  selKey = null;
+  buildTrack(); refreshList(); commit();
+};
+$('durInput').onchange = () => { setDuration(parseFloat($('durInput').value) || 5); commit(); };
+
+/* ---------- Panel: Nesneler / Dönüşüm / Özellik / Sahne ---------- */
+function refreshList() {
+  const box = $('tabList');
+  box.innerHTML = '';
+  if (!objects.length) { box.append(h('div', { class: 'empty' }, 'Sahne boş. ＋ ile nesne ekle.')); return; }
+  objects.forEach((o) => {
+    const row = h('div', { class: 'item' + (o === selected ? ' sel' : '') },
+      h('span', {}, iconOf(o)),
+      h('span', { class: 'nm' }, o.ed.name),
+      o.ed.keys.length ? h('span', { class: 'badge' }, '◆' + o.ed.keys.length) : null,
+      h('button', {
+        class: 'eye', title: 'Göster / gizle',
+        onclick: (ev) => { ev.stopPropagation(); o.visible = !o.visible; commit(); refreshList(); },
+      }, o.visible ? '👁' : '🚫'));
+    row.addEventListener('click', () => select(o));
+    box.append(row);
+  });
+}
+
+const tfIds = ['px', 'py', 'pz', 'rx', 'ry', 'rz', 'sx', 'sy', 'sz'];
+function refreshTransformInputs() {
+  const o = selected;
+  $('tfBody').style.display = o ? '' : 'none';
+  $('tfEmpty').style.display = o ? 'none' : '';
+  if (!o) return;
+  const ae = document.activeElement;
+  if (ae !== $('inName')) $('inName').value = o.ed.name;
+  const vals = [o.position.x, o.position.y, o.position.z, o.rotation.x * R2D, o.rotation.y * R2D, o.rotation.z * R2D, o.scale.x, o.scale.y, o.scale.z];
+  tfIds.forEach((id, i) => {
+    const inp = $(id);
+    if (ae !== inp) inp.value = round(vals[i], i >= 3 && i <= 5 ? 1 : 3);
+  });
+}
+
+function afterManualEdit() {
+  if (selected) selBox.setFromObject(selected);
+  refreshTransformInputs();
+}
+['px', 'py', 'pz'].forEach((id, i) => {
+  $(id).addEventListener('input', () => {
+    if (!selected) return;
+    const v = parseFloat($(id).value);
+    if (Number.isNaN(v)) return;
+    selected.position.setComponent(i, v);
+    afterManualEdit();
+  });
+});
+['rx', 'ry', 'rz'].forEach((id, i) => {
+  $(id).addEventListener('input', () => {
+    if (!selected) return;
+    const v = parseFloat($(id).value);
+    if (Number.isNaN(v)) return;
+    const r = selected.rotation;
+    const a = [r.x, r.y, r.z];
+    a[i] = v * D2R;
+    r.set(a[0], a[1], a[2]);
+    afterManualEdit();
+  });
+});
+['sx', 'sy', 'sz'].forEach((id, i) => {
+  $(id).addEventListener('input', () => {
+    if (!selected) return;
+    let v = parseFloat($(id).value);
+    if (Number.isNaN(v)) return;
+    v = Math.max(v, 0.001);
+    if ($('uniScale').checked) selected.scale.setScalar(v);
+    else selected.scale.setComponent(i, v);
+    afterManualEdit();
+  });
+});
+tfIds.forEach((id) => {
+  $(id).addEventListener('change', () => {
+    if (!selected) return;
+    if (autoKey) recordKey(selected);
+    commit();
+  });
+});
+$('inName').addEventListener('input', () => {
+  if (!selected) return;
+  selected.ed.name = $('inName').value || 'Adsız';
+  selected.name = selected.ed.name;
+  $('selName').textContent = selected.ed.name;
+  $('labObj').textContent = selected.ed.name;
+  refreshList();
+});
+$('inName').addEventListener('change', () => commit());
+
+$('btnGround').onclick = () => {
+  if (!selected) return;
+  selected.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(selected);
+  if (box.isEmpty()) return;
+  selected.position.y += 0.01 - box.min.y;
+  afterManualEdit();
+  if (autoKey) recordKey(selected);
+  commit();
+};
+$('btnResetT').onclick = () => {
+  if (!selected) return;
+  selected.rotation.set(0, 0, 0);
+  selected.scale.set(1, 1, 1);
+  afterManualEdit();
+  if (autoKey) recordKey(selected);
+  commit();
+};
+$('btnClearKeys').onclick = () => {
+  if (!selected || !selected.ed.keys.length) { toast('Silinecek keyframe yok'); return; }
+  selected.ed.keys = [];
+  selKey = null;
+  buildTrack(); refreshList(); commit();
+  toast('Keyframe\'ler silindi');
+};
+
+/* Özellik sekmesi — dinamik */
+function ctlRange(label, min, max, step, get, set) {
+  const inp = h('input', { type: 'range', min, max, step });
+  inp.value = get();
+  const out = h('span', { class: 'val' }, fmtv(parseFloat(inp.value)));
+  inp.addEventListener('input', () => { const v = parseFloat(inp.value); set(v); out.textContent = fmtv(v); });
+  inp.addEventListener('change', () => commit());
+  return h('label', { class: 'ctl' }, h('span', { class: 'lbl' }, label), inp, out);
+}
+function ctlColor(label, get, set) {
+  const inp = h('input', { type: 'color' });
+  inp.value = get();
+  inp.addEventListener('input', () => set(inp.value));
+  inp.addEventListener('change', () => commit());
+  return h('label', { class: 'ctl' }, h('span', { class: 'lbl' }, label), inp);
+}
+function ctlCheck(label, get, set) {
+  const c = h('input', { type: 'checkbox' });
+  c.checked = !!get();
+  c.addEventListener('change', () => { set(c.checked); commit(); });
+  return h('label', { class: 'ctl chk' }, c, h('span', {}, label));
+}
+
+function readImage(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, 1024 / Math.max(img.width, img.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(img.width * s));
+      cv.height = Math.max(1, Math.round(img.height * s));
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      res(cv.toDataURL(file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.9));
     };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('resim')); };
+    img.src = url;
+  });
+}
+function pickTexture(o) {
+  const inp = $('texInput');
+  inp.onchange = async () => {
+    const f = inp.files[0];
+    inp.value = '';
+    if (!f) return;
+    try {
+      const url = await readImage(f);
+      const id = 'tex' + texCounter++;
+      texStore.set(id, url);
+      matSet(o, 'color', '#ffffff');
+      matSet(o, 'rep', 1);
+      matSet(o, 'tex', id);
+      commit();
+      buildProps();
+      toast('Doku uygulandı');
+    } catch (err) { toast('Resim okunamadı'); }
+  };
+  inp.click();
+}
 
-    function updateVisibility() {
-      if (!cullEnabled) {
-        objectsList.forEach(o => { o.visible = true; });
-        document.getElementById('visibleCount').textContent = objectsList.length;
+function buildProps() {
+  const box = $('tabProps');
+  box.innerHTML = '';
+  const o = selected;
+  if (!o) { box.append(h('div', { class: 'empty' }, 'Önce bir nesne seç.')); return; }
+  const ed = o.ed;
+
+  if (ed.kind === 'light') {
+    const L = ed.light;
+    box.append(h('div', { class: 'grp' }, LIGHTS[ed.type].name));
+    box.append(ctlColor('Renk', () => L.color, (v) => { L.color = v; applyLight(o); }));
+    const max = ed.type === 'dir' ? 10 : ed.type === 'spot' ? 600 : 400;
+    box.append(ctlRange('Şiddet', 0, max, ed.type === 'dir' ? 0.05 : 1, () => L.intensity, (v) => { L.intensity = v; applyLight(o); }));
+    if (ed.type === 'spot') {
+      box.append(ctlRange('Açı (°)', 5, 85, 1, () => L.angle * R2D, (v) => { L.angle = v * D2R; applyLight(o); }));
+      box.append(ctlRange('Yumuşaklık', 0, 1, 0.01, () => L.penumbra, (v) => { L.penumbra = v; applyLight(o); }));
+    }
+    if (ed.type !== 'point') box.append(ctlCheck('Gölge düşür', () => L.shadow, (v) => { L.shadow = v; applyLight(o); }));
+    box.append(h('div', { class: 'hint' }, ed.type === 'point'
+      ? 'Nokta ışık her yöne yayılır. Konumu taşıyarak ayarla.'
+      : 'Işık, kendi önüne (sarı ok yönüne) doğru yanar. Yönünü Döndür aracıyla ayarla.'));
+    return;
+  }
+
+  box.append(h('div', { class: 'grp' }, 'Materyal'));
+  box.append(ctlColor(ed.kind === 'model' ? 'Renk (ton)' : 'Renk', () => matGet(o, 'color'), (v) => matSet(o, 'color', v)));
+  box.append(ctlRange('Metalik', 0, 1, 0.01, () => matGet(o, 'metal'), (v) => matSet(o, 'metal', v)));
+  box.append(ctlRange('Pürüz', 0, 1, 0.01, () => matGet(o, 'rough'), (v) => matSet(o, 'rough', v)));
+  box.append(ctlRange('Şeffaflık', 0, 1, 0.01, () => matGet(o, 'opacity'), (v) => matSet(o, 'opacity', v)));
+  box.append(ctlColor('Parlama rengi', () => matGet(o, 'emissive'), (v) => matSet(o, 'emissive', v)));
+  box.append(ctlRange('Parlama gücü', 0, 3, 0.05, () => matGet(o, 'emInt'), (v) => matSet(o, 'emInt', v)));
+  box.append(ctlCheck('Tel kafes', () => matGet(o, 'wire'), (v) => matSet(o, 'wire', v)));
+
+  box.append(h('div', { class: 'grp' }, 'Doku (resim)'));
+  box.append(h('div', { class: 'ctl' },
+    h('button', { onclick: () => pickTexture(o) }, '🖼 Resim seç'),
+    h('button', { onclick: () => { matSet(o, 'tex', null); commit(); buildProps(); } }, 'Kaldır')));
+  if (ed.mat && ed.mat.tex) {
+    box.append(ctlRange('Tekrar', 1, 12, 1, () => matGet(o, 'rep'), (v) => matSet(o, 'rep', v)));
+  }
+
+  box.append(h('div', { class: 'grp' }, 'Gölge'));
+  box.append(ctlCheck('Gölge düşür', () => ed.cast !== false, (v) => { ed.cast = v; applyShadowFlags(o); }));
+  box.append(ctlCheck('Gölge al', () => ed.recv !== false, (v) => { ed.recv = v; applyShadowFlags(o); }));
+
+  if (ed.kind === 'model' && ed.clips.length) {
+    box.append(h('div', { class: 'grp' }, 'Modelin kendi animasyonu'));
+    const sel = h('select', {}, ed.clips.map((c, i) => h('option', { value: i }, c.name || 'Klip ' + (i + 1))));
+    sel.value = String(Math.max(0, ed.clip.idx));
+    sel.addEventListener('change', () => {
+      ed.clip.idx = parseInt(sel.value, 10);
+      applyClipState(o); applyAnimationAt(curTime); commit();
+    });
+    box.append(h('label', { class: 'ctl' }, h('span', { class: 'lbl' }, 'Klip'), sel));
+    box.append(ctlCheck('Zaman çizelgesiyle oynat', () => ed.clip.on, (v) => { ed.clip.on = v; applyClipState(o); applyAnimationAt(curTime); }));
+    box.append(ctlRange('Hız', 0.1, 3, 0.05, () => ed.clip.speed, (v) => { ed.clip.speed = v; applyAnimationAt(curTime); }));
+    box.append(h('div', { class: 'hint' }, 'Klip, alttaki zaman çizelgesine bağlıdır: Oynat\'a basınca veya çubuğu sürükleyince hareket eder.'));
+  }
+}
+
+/* Sahne sekmesi */
+function syncSceneUI() {
+  $('scBg').value = cfg.bg;
+  $('scAmb').value = cfg.amb; $('scAmbV').textContent = fmtv(cfg.amb);
+  $('scPR').value = String(cfg.pr);
+  $('scSpace').value = cfg.space;
+  $('scGrid').checked = cfg.grid;
+  $('scShadow').checked = cfg.shadows;
+  $('scSnap').checked = cfg.snap;
+  $('scCull').checked = cfg.cull;
+  $('scStats').checked = cfg.stats;
+  $('scCamAnim').checked = camAnim;
+}
+function applyCfg() {
+  scene.background.set(cfg.bg);
+  hemi.intensity = cfg.amb;
+  grid.visible = cfg.grid;
+  objects.forEach((o) => { applyLight(o); applyCull(o); });
+  $('hud').style.display = cfg.stats ? '' : 'none';
+  tc.setSpace(cfg.space);
+  applySnap();
+  layoutViewport(true);
+  syncSceneUI();
+}
+$('scBg').addEventListener('input', () => { cfg.bg = $('scBg').value; scene.background.set(cfg.bg); });
+$('scAmb').addEventListener('input', () => { cfg.amb = parseFloat($('scAmb').value); hemi.intensity = cfg.amb; $('scAmbV').textContent = fmtv(cfg.amb); });
+$('scPR').addEventListener('change', () => { cfg.pr = parseFloat($('scPR').value); layoutViewport(true); });
+$('scSpace').addEventListener('change', () => { cfg.space = $('scSpace').value; tc.setSpace(cfg.space); });
+$('scGrid').addEventListener('change', () => { cfg.grid = $('scGrid').checked; grid.visible = cfg.grid; });
+$('scShadow').addEventListener('change', () => { cfg.shadows = $('scShadow').checked; objects.forEach(applyLight); });
+$('scSnap').addEventListener('change', () => { cfg.snap = $('scSnap').checked; applySnap(); });
+$('scCull').addEventListener('change', () => { cfg.cull = $('scCull').checked; objects.forEach(applyCull); });
+$('scStats').addEventListener('change', () => { cfg.stats = $('scStats').checked; $('hud').style.display = cfg.stats ? '' : 'none'; });
+$('scCamAnim').addEventListener('change', () => { camAnim = $('scCamAnim').checked; });
+
+/* Panel açma/kapama ve sekmeler */
+function showTab(name) {
+  document.querySelectorAll('.tabs [data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
+  ['List', 'Tf', 'Props', 'Scene'].forEach((n) => { $('tab' + n).hidden = n !== name; });
+}
+function setPanel(open) {
+  $('panel').classList.toggle('open', open);
+  layoutViewport();
+}
+document.querySelectorAll('.tabs [data-tab]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+$('btnPanel').onclick = () => setPanel(!$('panel').classList.contains('open'));
+$('panelClose').onclick = () => setPanel(false);
+$('selName').onclick = () => setPanel(true);
+
+/* Modallar */
+function openModal(id) { $(id).classList.add('open'); }
+function closeModals() { document.querySelectorAll('.modal').forEach((m) => m.classList.remove('open')); }
+document.querySelectorAll('.modal').forEach((m) => m.addEventListener('click', (e) => { if (e.target === m && m.id !== 'restoreModal') closeModals(); }));
+$('addClose').onclick = closeModals;
+$('menuClose').onclick = closeModals;
+$('bAdd').onclick = () => openModal('addModal');
+$('btnMenu').onclick = () => openModal('menuModal');
+
+Object.entries(PRIMS).forEach(([key, p]) => {
+  $('primGrid').append(h('button', {
+    onclick: () => { addObject(makePrim(key)); commit(); closeModals(); },
+  }, h('b', {}, p.icon), p.name));
+});
+Object.entries(LIGHTS).forEach(([key, l]) => {
+  $('lightGrid').append(h('button', {
+    onclick: () => { addObject(makeLight(key), { place: false }); commit(); closeModals(); },
+  }, h('b', {}, l.icon), l.name));
+});
+$('btnPickModel').onclick = () => $('fileModel').click();
+$('fileModel').addEventListener('change', async (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  closeModals();
+  try {
+    toast('Model yükleniyor…', 8000);
+    const buf = await f.arrayBuffer();
+    const o = await makeModel(buf, f.name.replace(/\.(glb|gltf)$/i, ''));
+    addObject(o);
+    commit();
+    const extra = [];
+    if (o.ed.scaledNote) extra.push('boyutu otomatik ayarlandı');
+    if (o.ed.clips.length) extra.push(`${o.ed.clips.length} animasyon klibi var`);
+    toast('Model eklendi' + (extra.length ? ' • ' + extra.join(' • ') : ''), 3200);
+  } catch (err) {
+    console.error(err);
+    toast('Model yüklenemedi. Tek parça .glb dosyası dene.', 3600);
+  }
+});
+
+/* Araç çubuğu */
+$('tSel').onclick = () => setMode('select');
+$('tMove').onclick = () => setMode('translate');
+$('tRot').onclick = () => setMode('rotate');
+$('tScale').onclick = () => setMode('scale');
+$('bDup').onclick = duplicateSelected;
+$('bDel').onclick = deleteSelected;
+$('bFocus').onclick = focusSelected;
+$('btnUndo').onclick = undo;
+$('btnRedo').onclick = redo;
+
+/* ---------- Geri al / yinele ---------- */
+function captureState(o) {
+  const ed = o.ed;
+  return {
+    pos: o.position.toArray(), rot: [o.rotation.x, o.rotation.y, o.rotation.z], scl: o.scale.toArray(),
+    vis: o.visible, name: ed.name, keys: ed.keys, mat: ed.mat, light: ed.light, clip: ed.clip, cast: ed.cast, recv: ed.recv,
+  };
+}
+function snapshot() {
+  return {
+    objs: objects.map((o) => ({ o, s: JSON.stringify(captureState(o)) })),
+    cam: JSON.stringify(camTrack.keys),
+    dur: duration,
+    sel: selected ? selected.ed.id : null,
+  };
+}
+function sameSnap(a, b) {
+  if (a.cam !== b.cam || a.dur !== b.dur || a.objs.length !== b.objs.length) return false;
+  for (let i = 0; i < a.objs.length; i++) {
+    if (a.objs[i].o !== b.objs[i].o || a.objs[i].s !== b.objs[i].s) return false;
+  }
+  return true;
+}
+function updateUndoUI() {
+  $('btnUndo').disabled = hIdx <= 0;
+  $('btnRedo').disabled = hIdx >= hist.length - 1;
+}
+function commit() {
+  const s = snapshot();
+  const top = hist[hIdx];
+  if (top && sameSnap(top, s)) { updateUndoUI(); return; }
+  hist.length = hIdx + 1;
+  hist.push(s);
+  if (hist.length > 80) hist.shift();
+  hIdx = hist.length - 1;
+  updateUndoUI();
+  scheduleAutosave();
+}
+function resetHistory() { hist.length = 0; hIdx = -1; commit(); }
+
+function restore(s) {
+  const keep = new Set(s.objs.map((x) => x.o));
+  for (const o of objects) if (!keep.has(o)) scene.remove(o);
+  objects.length = 0;
+  for (const { o, s: str } of s.objs) {
+    const st = JSON.parse(str);
+    o.position.fromArray(st.pos);
+    o.rotation.set(st.rot[0], st.rot[1], st.rot[2]);
+    o.scale.fromArray(st.scl);
+    o.visible = st.vis;
+    o.ed.name = st.name; o.name = st.name;
+    o.ed.keys = st.keys; o.ed.mat = st.mat; o.ed.cast = st.cast; o.ed.recv = st.recv;
+    if (st.light) o.ed.light = st.light;
+    if (st.clip) o.ed.clip = st.clip;
+    if (o.ed.kind !== 'light') { applyMat(o); applyShadowFlags(o); }
+    applyLight(o);
+    if (o.ed.kind === 'model') applyClipState(o);
+    if (!o.parent) scene.add(o);
+    objects.push(o);
+  }
+  camTrack.keys = JSON.parse(s.cam);
+  duration = s.dur;
+  curTime = Math.min(curTime, duration);
+  selected = s.sel !== null ? objects.find((o) => o.ed.id === s.sel) || null : null;
+  selKey = null;
+  if (selected) { selBox.setFromObject(selected); selBox.visible = true; } else selBox.visible = false;
+  syncGizmo();
+  refreshAll();
+}
+function undo() { if (hIdx > 0) { hIdx--; restore(hist[hIdx]); updateUndoUI(); scheduleAutosave(); } }
+function redo() { if (hIdx < hist.length - 1) { hIdx++; restore(hist[hIdx]); updateUndoUI(); scheduleAutosave(); } }
+
+function refreshAll() {
+  $('selName').textContent = selected ? selected.ed.name : 'Nesne seçilmedi';
+  $('durInput').value = duration;
+  refreshList(); buildProps(); refreshTransformInputs();
+  buildRuler(); buildTrack(); updatePlayhead(); updateUndoUI();
+}
+
+/* ---------- Proje: kaydet / yükle / otomatik kayıt ---------- */
+function serializeProject(embedModels = true) {
+  const used = new Set();
+  const objs = objects.map((o) => {
+    const ed = o.ed;
+    const d = {
+      kind: ed.kind, name: ed.name, pos: o.position.toArray(), rot: [o.rotation.x, o.rotation.y, o.rotation.z],
+      scl: o.scale.toArray(), vis: o.visible, keys: ed.keys, cast: ed.cast, recv: ed.recv,
+    };
+    if (ed.kind === 'prim') { d.type = ed.type; d.mat = ed.mat; }
+    else if (ed.kind === 'light') { d.light = ed.light; }
+    else { d.mat = ed.mat; d.clip = ed.clip; if (embedModels) d.glb = arrayBufferToBase64(ed.glb); }
+    if (d.mat && d.mat.tex) used.add(d.mat.tex);
+    return d;
+  });
+  const texs = {};
+  used.forEach((id) => { texs[id] = texStore.get(id); });
+  return {
+    v: 1, app: 'MauseTr3D', duration, loop, camAnim, camKeys: camTrack.keys,
+    cam: { pos: camera.position.toArray(), tgt: controls.target.toArray() },
+    cfg: { ...cfg }, texs, objects: objs,
+  };
+}
+
+function scheduleAutosave() {
+  if (!autosaveOn) return;
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(() => {
+    try {
+      if (objects.some((o) => o.ed.kind === 'model')) return;
+      const s = JSON.stringify(serializeProject(false));
+      if (s.length > 3000000) return;
+      localStorage.setItem(AUTOSAVE_KEY, s);
+    } catch (err) { /* depolama yok/dolu */ }
+  }, 1500);
+}
+
+function resetAll() {
+  playing = false; updatePlayUI();
+  while (objects.length) scene.remove(objects.pop());
+  byId.clear();
+  spawnIdx = 0;
+  for (const k in counters) delete counters[k];
+  camTrack.keys = [];
+  duration = 5; curTime = 0;
+  selKey = null; selected = null;
+  tc.detach();
+  selBox.visible = false;
+}
+
+async function objFromData(d) {
+  let o;
+  if (d.kind === 'prim') o = makePrim(d.type, d.name);
+  else if (d.kind === 'light') o = makeLight(d.light.type, d.light, d.name);
+  else if (d.kind === 'model') o = await makeModel(base64ToArrayBuffer(d.glb), d.name);
+  else throw new Error('bilinmeyen tür');
+  const ed = o.ed;
+  o.position.fromArray(d.pos);
+  o.rotation.set(d.rot[0], d.rot[1], d.rot[2]);
+  o.scale.fromArray(d.scl);
+  o.visible = d.vis !== false;
+  ed.keys = d.keys || [];
+  sortKeys(ed.keys);
+  ed.cast = d.cast !== false;
+  ed.recv = d.recv !== false;
+  if (d.kind === 'light') { ed.light = d.light; applyLight(o); }
+  else {
+    if (d.mat) ed.mat = d.mat;
+    applyMat(o);
+    applyShadowFlags(o);
+  }
+  if (d.kind === 'model' && d.clip) { ed.clip = d.clip; applyClipState(o); }
+  return o;
+}
+
+async function loadProject(data) {
+  if (!data || data.v !== 1 || !Array.isArray(data.objects)) throw new Error('Geçersiz proje');
+  resetAll();
+  texStore.clear();
+  Object.entries(data.texs || {}).forEach(([k, v]) => {
+    texStore.set(k, v);
+    const n = parseInt(k.replace(/\D/g, ''), 10);
+    if (n >= texCounter) texCounter = n + 1;
+  });
+  Object.assign(cfg, data.cfg || {});
+  loop = data.loop !== false;
+  camAnim = data.camAnim !== false;
+  $('btnLoop').classList.toggle('on', loop);
+  duration = data.duration || 5;
+  camTrack.keys = data.camKeys || [];
+  sortKeys(camTrack.keys);
+  for (const d of data.objects) {
+    try { addObject(await objFromData(d), { place: false, selectIt: false }); }
+    catch (err) { console.error(err); toast('Bir nesne yüklenemedi: ' + (d.name || '?'), 3000); }
+  }
+  if (data.cam) {
+    camera.position.fromArray(data.cam.pos);
+    controls.target.fromArray(data.cam.tgt);
+    controls.update();
+  }
+  applyCfg();
+  setDuration(duration);
+  select(null);
+  refreshAll();
+  resetHistory();
+}
+
+$('mNew').onclick = () => {
+  let ok = true;
+  try { ok = confirm('Tüm sahne silinsin mi?'); } catch (err) { ok = true; }
+  if (!ok) return;
+  closeModals();
+  initDefaultScene();
+  toast('Yeni proje');
+};
+$('mSave').onclick = () => {
+  closeModals();
+  try {
+    const data = serializeProject(true);
+    download(new Blob([JSON.stringify(data)], { type: 'application/json' }), 'proje.mausetr3d.json');
+    toast('Proje kaydedildi');
+  } catch (err) { console.error(err); toast('Proje kaydedilemedi'); }
+};
+$('mLoad').onclick = () => $('fileProject').click();
+$('fileProject').addEventListener('change', async (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  closeModals();
+  try {
+    toast('Proje yükleniyor…', 8000);
+    await loadProject(JSON.parse(await f.text()));
+    toast('Proje yüklendi');
+  } catch (err) { console.error(err); toast('Proje dosyası okunamadı', 3000); }
+});
+$('mShot').onclick = () => { closeModals(); screenshot(); };
+$('mRec').onclick = () => { closeModals(); toggleRecording(); };
+
+/* ---------- Ekran görüntüsü ve video kaydı ---------- */
+function setHelpersVisible(v) {
+  grid.visible = v && cfg.grid;
+  tcHelper.visible = v && !!tc.object;
+  selBox.visible = v && !!selected;
+  objects.forEach((o) => { if (o.ed.proxy) o.ed.proxy.visible = v; });
+}
+function screenshot() {
+  setHelpersVisible(false);
+  renderer.render(scene, camera);
+  view.toBlob((b) => {
+    setHelpersVisible(true);
+    if (b) { download(b, 'goruntu.png'); toast('Görüntü kaydedildi'); } else toast('Görüntü alınamadı');
+  }, 'image/png');
+}
+
+function toggleRecording() {
+  if (recording) { stopRecording(); return; }
+  if (!window.MediaRecorder || !view.captureStream) { toast('Bu tarayıcı video kaydını desteklemiyor', 3000); return; }
+  const types = ['video/mp4;codecs=avc1', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+  const mime = types.find((t) => MediaRecorder.isTypeSupported(t)) || '';
+  try {
+    const stream = view.captureStream(30);
+    recorder = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 8000000 } : undefined);
+  } catch (err) { console.error(err); toast('Kayıt başlatılamadı'); return; }
+  recChunks = [];
+  recorder.ondataavailable = (e) => { if (e.data && e.data.size) recChunks.push(e.data); };
+  recorder.onstop = () => {
+    const type = recorder.mimeType || mime || 'video/webm';
+    const blob = new Blob(recChunks, { type });
+    download(blob, 'animasyon.' + (type.includes('mp4') ? 'mp4' : 'webm'));
+    toast('Video kaydedildi');
+  };
+  setPanel(false);
+  setHelpersVisible(false);
+  loopBeforeRec = loop; loop = false;
+  recording = true;
+  $('btnRec').textContent = '⏹';
+  $('btnRec').classList.add('rec');
+  $('recBadge').style.display = 'block';
+  recStart = performance.now();
+  setTime(0);
+  playing = true;
+  updatePlayUI();
+  recorder.start(200);
+}
+function stopRecording() {
+  if (!recording) return;
+  recording = false;
+  playing = false;
+  updatePlayUI();
+  loop = loopBeforeRec;
+  $('btnRec').textContent = '⏺';
+  $('btnRec').classList.remove('rec');
+  $('recBadge').style.display = 'none';
+  setTimeout(() => {
+    try { if (recorder && recorder.state !== 'inactive') recorder.stop(); } catch (err) { console.error(err); }
+    setHelpersVisible(true);
+  }, 250);
+}
+
+/* ---------- Giriş: dokunarak seçme ---------- */
+const raycaster = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+const pointers = new Set();
+let tapInfo = null;
+
+tc.addEventListener('dragging-changed', (e) => { controls.enabled = !e.value; });
+tc.addEventListener('objectChange', () => refreshTransformInputs());
+tc.addEventListener('mouseUp', () => {
+  if (!selected) return;
+  if (autoKey) recordKey(selected);
+  commit();
+});
+
+view.addEventListener('pointerdown', (e) => {
+  pointers.add(e.pointerId);
+  if (pointers.size > 1) { if (tapInfo) tapInfo.cancel = true; return; }
+  tapInfo = {
+    x: e.clientX, y: e.clientY, t: performance.now(), cancel: false,
+    gizmo: !!tc.object && tc.enabled && tc.axis !== null,
+  };
+});
+view.addEventListener('pointermove', (e) => {
+  if (tapInfo && Math.hypot(e.clientX - tapInfo.x, e.clientY - tapInfo.y) > 8) tapInfo.cancel = true;
+});
+function endPointer(e) {
+  pointers.delete(e.pointerId);
+  if (pointers.size > 0 || !tapInfo) { if (!pointers.size) tapInfo = null; return; }
+  const t = tapInfo;
+  tapInfo = null;
+  if (e.type === 'pointercancel' || t.cancel || t.gizmo || tc.dragging) return;
+  if (performance.now() - t.t > 500) return;
+  pickAt(e.clientX, e.clientY);
+}
+view.addEventListener('pointerup', endPointer);
+view.addEventListener('pointercancel', endPointer);
+view.addEventListener('contextmenu', (e) => e.preventDefault());
+
+function pickAt(cx, cy) {
+  const rect = view.getBoundingClientRect();
+  ndc.set(((cx - rect.left) / rect.width) * 2 - 1, -((cy - rect.top) / rect.height) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  const hits = raycaster.intersectObjects(objects.filter((o) => o.visible), true);
+  if (!hits.length) { select(null); return; }
+  let o = hits[0].object;
+  while (o && !o.ed) o = o.parent;
+  select(o || null);
+}
+
+/* Klavye kısayolları (masaüstü) */
+window.addEventListener('keydown', (e) => {
+  const tag = (e.target && e.target.tagName) || '';
+  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+  else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); }
+  else if ((e.ctrlKey || e.metaKey) && k === 'd') { e.preventDefault(); duplicateSelected(); }
+  else if (k === 'delete' || k === 'backspace') deleteSelected();
+  else if (k === 'q') setMode('select');
+  else if (k === 'w') setMode('translate');
+  else if (k === 'e') setMode('rotate');
+  else if (k === 'r') setMode('scale');
+  else if (k === 'f') focusSelected();
+  else if (k === 'k') $('btnKey').click();
+  else if (k === ' ') { e.preventDefault(); togglePlay(); }
+});
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+
+/* ---------- Ekran yerleşimi ---------- */
+let lastW = 0, lastH = 0, lastPR = 0;
+function layoutViewport(force) {
+  const W = innerWidth, H = innerHeight;
+  const pr = Math.min(devicePixelRatio || 1, cfg.pr);
+  if (force || W !== lastW || H !== lastH || pr !== lastPR) {
+    renderer.setPixelRatio(pr);
+    renderer.setSize(W, H);
+    lastW = W; lastH = H; lastPR = pr;
+  }
+  camera.aspect = W / H;
+  const topH = $('topbar').getBoundingClientRect().bottom + 4;
+  const tlH = $('timeline').offsetHeight + 12;
+  const pnH = $('panel').classList.contains('open') ? $('panel').offsetHeight : 0;
+  const freeBottom = H - Math.max(tlH, pnH);
+  const centerY = (topH + freeBottom) / 2;
+  const dy = clamp(H / 2 - centerY, 0, H * 0.35);
+  camera.setViewOffset(W, H, 0, dy, W, H);
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', () => layoutViewport());
+window.addEventListener('orientationchange', () => setTimeout(() => layoutViewport(), 250));
+if (window.ResizeObserver) new ResizeObserver(() => layoutViewport()).observe($('timeline'));
+
+/* ---------- Ana döngü ---------- */
+const frustum = new THREE.Frustum();
+const projScreen = new THREE.Matrix4();
+const tmpBox = new THREE.Box3();
+let lastNow = performance.now(), statFrames = 0, statTime = 0, lastTf = 0, fpsText = 0;
+
+function countVisible() {
+  if (!cfg.cull) return objects.filter((o) => o.visible).length;
+  camera.updateMatrixWorld();
+  projScreen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  frustum.setFromProjectionMatrix(projScreen);
+  let n = 0;
+  for (const o of objects) {
+    if (!o.visible) continue;
+    tmpBox.setFromObject(o);
+    if (tmpBox.isEmpty() || frustum.intersectsBox(tmpBox)) n++;
+  }
+  return n;
+}
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  const raw = (now - lastNow) / 1000;
+  lastNow = now;
+  const dt = Math.min(raw, 0.1);
+
+  statFrames++; statTime += raw;
+  if (statTime >= 0.5) {
+    fpsText = Math.round(statFrames / statTime);
+    statFrames = 0; statTime = 0;
+    if (cfg.stats) {
+      const info = renderer.info.render;
+      const tri = info.triangles >= 1000 ? (info.triangles / 1000).toFixed(1) + 'k' : info.triangles;
+      $('hud').textContent = `FPS ${fpsText}  •  Çizim ${info.calls}  •  Üçgen ${tri}\nGörünür ${countVisible()} / ${objects.length}`;
+    }
+  }
+
+  if (playing) {
+    curTime += dt;
+    if (curTime >= duration) {
+      if (loop) curTime = curTime % duration;
+      else {
+        curTime = duration;
+        playing = false;
+        updatePlayUI();
+        if (recording) stopRecording();
+      }
+    }
+    applyAnimationAt(curTime);
+    updatePlayhead();
+    if ($('panel').classList.contains('open') && now - lastTf > 120) { lastTf = now; refreshTransformInputs(); }
+  }
+  if (recording) $('recBadge').textContent = `● KAYIT ${((performance.now() - recStart) / 1000).toFixed(1)}s`;
+
+  controls.update();
+  if (selected && selBox.visible) selBox.update();
+  renderer.render(scene, camera);
+}
+
+/* ---------- Başlangıç ---------- */
+function initDefaultScene() {
+  resetAll();
+  const sun = makeLight('dir');
+  sun.position.set(6, 10, 7);
+  sun.lookAt(0, 0, 0);
+  addObject(sun, { place: false, selectIt: false });
+  addObject(makePrim('cube'));
+  applyCfg();
+  buildRuler();
+  refreshAll();
+  resetHistory();
+}
+
+function isTrivial(d) {
+  const nl = (d.objects || []).filter((o) => o.kind !== 'light');
+  return nl.length <= 1 && !(d.camKeys || []).length && nl.every((o) => !(o.keys || []).length);
+}
+
+initDefaultScene();
+setPanel(false);
+showTab('List');
+layoutViewport(true);
+requestAnimationFrame(animate);
+
+(function checkAutosave() {
+  let saved = null;
+  try { saved = localStorage.getItem(AUTOSAVE_KEY); } catch (err) { saved = null; }
+  if (saved) {
+    try {
+      const d = JSON.parse(saved);
+      if (d && d.v === 1 && !isTrivial(d)) {
+        openModal('restoreModal');
+        $('rYes').onclick = async () => {
+          closeModals();
+          try { await loadProject(d); toast('Önceki oturum yüklendi'); } catch (err) { toast('Oturum yüklenemedi'); }
+          autosaveOn = true;
+        };
+        $('rNo').onclick = () => { closeModals(); autosaveOn = true; scheduleAutosave(); };
         return;
       }
-
-      camera.updateMatrixWorld();
-      projMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-      frustum.setFromProjectionMatrix(projMatrix);
-
-      let vis = 0;
-      for (const obj of objectsList) {
-        box.setFromObject(obj);
-        if (box.isEmpty()) {
-          obj.visible = true;
-          vis++;
-          continue;
-        }
-        box.getBoundingSphere(sphere);
-        const isVisible = frustum.intersectsSphere(sphere);
-        obj.visible = isVisible;
-        if (isVisible) vis++;
-      }
-      document.getElementById('visibleCount').textContent = vis;
-    }
-
-    // Animasyon / Timeline sistemi
-    let currentTime = 0;
-    let playing = false;
-    const scrub = document.getElementById('scrub');
-    const timeLabel = document.getElementById('timeLabel');
-    const btnPlay = document.getElementById('btnPlay');
-
-    function applyAnimationAt(t) {
-      for (const obj of objectsList) {
-        const kfs = obj.userData.keyframes;
-        if (!kfs || kfs.length === 0) continue;
-        kfs.sort((a, b) => a.t - b.t);
-
-        if (t <= kfs[0].t) {
-          obj.position.set(...kfs[0].pos);
-          obj.rotation.set(...kfs[0].rot);
-          continue;
-        }
-        const last = kfs[kfs.length - 1];
-        if (t >= last.t) {
-          obj.position.set(...last.pos);
-          obj.rotation.set(...last.rot);
-          continue;
-        }
-        for (let i = 0; i < kfs.length - 1; i++) {
-          const k1 = kfs[i];
-          const k2 = kfs[i + 1];
-          if (t >= k1.t && t <= k2.t) {
-            const alpha = (t - k1.t) / (k2.t - k1.t || 1);
-            obj.position.lerpVectors(new THREE.Vector3(...k1.pos), new THREE.Vector3(...k2.pos), alpha);
-            obj.rotation.x = THREE.MathUtils.lerp(k1.rot[0], k2.rot[0], alpha);
-            obj.rotation.y = THREE.MathUtils.lerp(k1.rot[1], k2.rot[1], alpha);
-            obj.rotation.z = THREE.MathUtils.lerp(k1.rot[2], k2.rot[2], alpha);
-            break;
-          }
-        }
-      }
-    }
-
-    document.getElementById('btnKey').onclick = () => {
-      if (!selectedObj) return;
-      const kfs = selectedObj.userData.keyframes;
-      const tVal = Number(currentTime.toFixed(2));
-      const newFrame = {
-        t: tVal,
-        pos: [...selectedObj.position.toArray()],
-        rot: [...selectedObj.rotation.toArray()]
-      };
-      const existingIdx = kfs.findIndex(k => Math.abs(k.t - tVal) < 0.08);
-      if (existingIdx >= 0) kfs[existingIdx] = newFrame;
-      else kfs.push(newFrame);
-
-      const btn = document.getElementById('btnKey');
-      btn.textContent = '✓ Eklendi';
-      setTimeout(() => { btn.textContent = '+ Keyframe'; }, 600);
-    };
-
-    scrub.oninput = () => {
-      playing = false;
-      btnPlay.textContent = '▶ Oynat';
-      currentTime = parseFloat(scrub.value);
-      timeLabel.textContent = `${currentTime.toFixed(1)}s`;
-      applyAnimationAt(currentTime);
-    };
-
-    btnPlay.onclick = () => {
-      playing = !playing;
-      btnPlay.textContent = playing ? '⏸ Durdur' : '▶ Oynat';
-    };
-
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-
-    let lastFrame = performance.now();
-    let frames = 0;
-    let fpsAccum = 0;
-
-    function animate(now) {
-      requestAnimationFrame(animate);
-      const dt = (now - lastFrame) / 1000;
-      lastFrame = now;
-
-      frames++;
-      fpsAccum += dt;
-      if (fpsAccum >= 0.5) {
-        document.getElementById('fps').textContent = Math.round(frames / fpsAccum);
-        frames = 0;
-        fpsAccum = 0;
-      }
-
-      if (playing) {
-        currentTime += dt;
-        if (currentTime > 4) currentTime = 0;
-        scrub.value = currentTime;
-        timeLabel.textContent = `${currentTime.toFixed(1)}s`;
-        applyAnimationAt(currentTime);
-      }
-
-      controls.update();
-      updateVisibility();
-      renderer.render(scene, camera);
-    }
-
-    requestAnimationFrame(animate);
-  </script>
+    } catch (err) { /* bozuk kayıt */ }
+  }
+  autosaveOn = true;
+  scheduleAutosave();
+  setTimeout(() => toast('Nesneye dokun: seç • 2 parmak: kamera • Alttan animasyon', 4200), 600);
+})();
+</script>
 </body>
 </html>
