@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>MauseTr 3D Studio V10</title>
+<title>MauseTr 3D Studio V17</title>
 <style>
 :root{--bg:#111318;--panel:#191c23;--panel2:#20242d;--line:#303642;--muted:#929baa;--text:#e8edf5;--blue:#367bd6;--accent:#68a9ff;--left:82px;--timeline:174px}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:13px/1.35 system-ui,Arial,sans-serif}
@@ -19,14 +19,24 @@ button,input,select{font:inherit;color:inherit}button{background:var(--panel2);b
 @keyframes homeAurora{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 @keyframes glowDrift{from{transform:translate3d(-2%,1%,0) scale(1)}to{transform:translate3d(3%,-2%,0) scale(1.08)}}
 .homeTop{padding:22px clamp(16px,4vw,48px);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff12}
-.brand{font-weight:700;font-size:18px;letter-spacing:.3px}.brand span{color:var(--accent)}
+.brand{font-weight:700;font-size:18px;letter-spacing:.3px} .brand span{
+ background:linear-gradient(90deg,#3d8bff,#45e0d0,#a56cff,#3d8bff);
+ background-size:260% 100%;-webkit-background-clip:text;background-clip:text;
+ color:transparent;-webkit-text-fill-color:transparent;
+ animation:brandColorFlow 5s linear infinite
+}
+@keyframes brandColorFlow{0%{background-position:0% 50%}100%{background-position:260% 50%}}
 .homeBody{width:min(1000px,92vw);margin:34px auto;overflow:auto}.homeBody h1{font-size:clamp(22px,4vw,30px);margin:0 0 6px}.sub{color:var(--muted);margin-bottom:22px}
 .projectHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px}.projectGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
 .project{background:#1a1e26;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:116px;position:relative;cursor:pointer}
 .project:hover{border-color:#557da9}.projectName{font-weight:650;margin:6px 38px 5px 0}.projectMeta{color:var(--muted);font-size:11px}.projectMenu{position:absolute;right:10px;top:10px;width:34px;height:32px;padding:2px;font-size:21px;line-height:1;background:#252b35;z-index:3}
 .projectMenuList{position:absolute;right:9px;top:46px;z-index:20;min-width:205px;padding:5px;background:#202631;border:1px solid #465365;border-radius:10px;box-shadow:0 12px 30px #0009;display:none}
 .projectMenuList.open{display:block}.projectMenuList button{display:flex;width:100%;align-items:center;gap:9px;text-align:left;background:transparent;border:0;border-radius:6px;padding:9px 10px;font-size:12px;white-space:nowrap}.projectMenuList button:hover{background:#34465d}.projectMenuList button.danger{color:#ff9b9b}.projectMenuList .menuDivider{height:1px;background:#3a4350;margin:4px 3px}
-.empty{padding:34px 14px;text-align:center;border:1px dashed #424b59;border-radius:12px;color:var(--muted)}
+ .empty{position:relative;isolation:isolate;padding:34px 14px;text-align:center;border:0;border-radius:12px;color:var(--muted);background:#171b22}
+.empty:before,.empty:after{content:"";position:absolute;inset:0;border:1px dashed #53647a;border-radius:12px;pointer-events:none;z-index:-1}
+.empty:before{animation:emptyOrbit 32s linear infinite}
+.empty:after{inset:4px;border-color:#3d80bf55;animation:emptyOrbit 46s linear infinite}
+@keyframes emptyOrbit{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
 #editor{position:absolute;inset:0;display:none;grid-template-columns:var(--left) 5px 1fr;grid-template-rows:42px 1fr 5px var(--timeline);background:#101216}
 .topbar{grid-column:1/4;display:flex;align-items:center;gap:8px;padding:5px 10px;background:#191c22;border-bottom:1px solid var(--line);min-width:0}
 .topbar .spacer{flex:1}.tiny{font-size:11px;color:var(--muted)}
@@ -35,7 +45,7 @@ button,input,select{font:inherit;color:inherit}button{background:var(--panel2);b
 .tool .ico{font-size:19px;line-height:21px}.tool.active{background:#253b54;color:#fff;border-left:2px solid var(--accent)}
 #leftResize{grid-column:2;grid-row:2/5;background:#242a33;cursor:col-resize;touch-action:none}
 #workspace{grid-column:3;grid-row:2;position:relative;min-width:0;min-height:0;overflow:hidden}
-#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
 #selectionHint{position:absolute;left:12px;top:10px;color:#aeb8c7;background:#151920bb;padding:5px 8px;border-radius:6px;font-size:11px;pointer-events:none}
 #panel{position:static;width:auto;max-width:none;max-height:none;overflow:auto;background:transparent;border:0;border-top:1px solid #303744;border-radius:0;padding:9px 7px;display:none;backdrop-filter:none}
 #leftbar.contextMode #leftTools{border-bottom:1px solid #303744;padding-bottom:5px}
@@ -57,7 +67,7 @@ button,input,select{font:inherit;color:inherit}button{background:var(--panel2);b
 .track{height:34px;border-bottom:1px solid #2a3039;display:flex;align-items:center;position:relative;padding-left:9px;font-size:11px;color:#c1cad6}
 .trackName{width:105px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .trackLine{position:absolute;left:114px;right:0;height:100%;background:repeating-linear-gradient(90deg,transparent 0,transparent 79px,#ffffff0b 80px)}
-.key{position:absolute;top:12px;width:10px;height:10px;background:#76b5ff;transform:rotate(45deg);border:1px solid #d9ecff;border-radius:1px;cursor:pointer;z-index:2}.key.active{background:#ff9b70;border-color:#ffe0d2;box-shadow:0 0 8px #ff9b70}
+.key{position:absolute;top:8px;width:18px;height:18px;padding:4px;background-clip:content-box;background:#76b5ff;touch-action:none;transform:rotate(45deg);border:1px solid #d9ecff;border-radius:1px;cursor:pointer;z-index:2}.key.active{background:#ff9b70;border-color:#ffe0d2;box-shadow:0 0 8px #ff9b70}
 #playhead{position:absolute;top:25px;bottom:0;width:30px;margin-left:-14px;background:transparent;z-index:3;pointer-events:auto;touch-action:none;cursor:ew-resize}#playhead:before{content:'';position:absolute;left:14px;top:0;bottom:0;width:2px;background:#f28d67;box-shadow:0 0 7px #f28d6780}#playhead:after{content:'';position:absolute;left:9px;top:-4px;width:12px;height:12px;border-radius:3px;background:#f28d67;transform:rotate(45deg)}
 #leftTools{display:flex;flex-direction:column}
 #status{font-size:10px;color:var(--muted);padding:7px;border-top:1px solid var(--line);margin-top:auto}
@@ -110,22 +120,25 @@ button,input,select{font:inherit;color:inherit}button{background:var(--panel2);b
 #rightQuick button{width:42px;height:42px;padding:0;border:0;border-radius:9px;background:#17191ddd;font-size:18px;box-shadow:0 2px 8px #0005}
 #rightQuick button.active{background:#245b91}
 #timeline{grid-column:3;grid-row:4;min-height:100px;background:#15171b;border-top:1px solid #3b414b;position:relative;padding-left:0}
-.timelineHead{height:30px;padding:2px 8px;background:#202329;gap:5px}.timelineHead strong{font-size:12px}.timelineHead #playBtn{display:none}
-.timelineHead #keyBtn,.timelineHead #undoKeyBtn,.timelineHead #deleteKeyBtn,.timelineHead #autoKeyBtn,.timelineHead #addTrack,.timelineHead #extendTime{font-size:10px;padding:4px 6px}
+.timelineHead{height:42px;min-height:42px;padding:4px 8px;background:#202329;gap:6px;flex-shrink:0}.timelineHead strong{font-size:12px}.timelineHead #playBtn{display:inline-flex!important;align-items:center;justify-content:center;gap:5px;min-width:88px;height:32px;padding:0 12px;border:1px solid #69b4ff;border-radius:8px;background:#1769b2;color:#fff;font-size:13px;font-weight:800;box-shadow:0 2px 8px #0006}.timelineHead #playBtn:active{background:#0d4e8b}
+.timelineHead #keyBtn,.timelineHead #undoKeyBtn,.timelineHead .timelineHead #autoKeyBtn,.timelineHead .timelineHead #extendTime{font-size:10px;padding:4px 6px}
 #trackArea{min-height:0}.ruler{height:23px;background:#1d2025}.track{height:37px}.trackName{width:76px}.trackLine{left:84px}#playhead{top:23px}
 #tracks .track{padding-left:7px}#tracks .trackName{width:76px}
-#playDock{position:absolute;left:7px;bottom:7px;z-index:10;width:52px;height:52px;border:0;border-radius:8px;background:#292c31;font-size:24px}
-#playDock:active{background:#365b7f}
+#playDock{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);z-index:10;width:52px;height:52px;border:0;border-radius:8px;background:#292c31;font-size:24px}
+#playDock:active{background:#365b7f;transform:translateX(-50%) translateY(1px)}
+#removeSelectedKeyBtn{width:27px;height:27px;min-width:27px;padding:0;border-radius:7px;color:#ffb4b4;border-color:#9d5555;background:#43272b;font-weight:700;font-size:19px;line-height:1}
+#removeSelectedKeyBtn[hidden]{display:none!important}
+.key.active{outline:2px solid #e7c66a;outline-offset:2px}
 #modelsGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
 .modelTile{min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#25282e;border:1px solid #363b44;border-radius:9px;font-size:11px}
 .modelTile .shape{font-size:25px;color:#d5dbe4}.sectionLabel{font-size:11px;color:#aeb8c7;margin:12px 0 5px}
 #panel .panelActions button{min-height:34px}
-@media(max-width:650px){:root{--left:68px;--timeline:126px}#leftbar{width:68px}.tool{min-height:57px!important;font-size:9px!important}.tool .ico{font-size:21px!important}#panel{width:min(300px,calc(100% - 16px));left:8px;top:8px}.timelineHead{gap:3px}.timelineHead #undoKeyBtn,.timelineHead #deleteKeyBtn,.timelineHead #autoKeyBtn{display:none}}
+@media(max-width:650px){:root{--left:68px;--timeline:126px}#leftbar{width:68px}.tool{min-height:57px!important;font-size:9px!important}.tool .ico{font-size:21px!important}#panel{width:min(300px,calc(100% - 16px));left:8px;top:8px}.timelineHead{height:44px;min-height:44px;gap:4px;overflow-x:auto;overflow-y:hidden}.timelineHead #playBtn{min-width:82px;height:34px;font-size:12px;padding:0 9px;flex:0 0 auto}.timelineHead #undoKeyBtn,.timelineHead .timelineHead #autoKeyBtn{display:none}}
 
 
 /* V8: panel settings live inside the left sidebar; workspace stays unobstructed */
-:root{--left:250px}
-#editor{grid-template-columns:var(--left) 5px minmax(0,1fr);grid-template-rows:42px minmax(0,1fr) 5px var(--timeline)}
+:root{--left:68px}
+#editor{grid-template-columns:68px minmax(0,1fr);grid-template-rows:42px minmax(0,1fr) 5px var(--timeline)}
 .topbar{display:flex;grid-column:1/4;grid-row:1;min-height:42px;padding-top:max(5px,env(safe-area-inset-top));}
 #leftbar{grid-column:1;grid-row:2/5;position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden;padding-top:0;z-index:4}
 #leftTools{flex:0 0 auto;max-height:48%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -161,6 +174,51 @@ button,input,select{font:inherit;color:inherit}button{background:var(--panel2);b
 }
 :fullscreen{background:#101216}
 :-webkit-full-screen{background:#101216}
+
+/* V17 Prisma-style responsive studio layout */
+:root{--left:68px;--timeline:190px;--panel:#171c25;--blue:#2388ff}
+#editor{grid-template-columns:68px minmax(0,1fr);grid-template-rows:0 minmax(0,1fr) var(--timeline)!important}
+.topbar{display:none!important}
+#leftbar{grid-column:1;grid-row:1/4!important;width:68px;min-width:68px;border-right:1px solid #303947;background:#11151c;overflow:visible;z-index:20;padding:8px 5px env(safe-area-inset-bottom);}
+#leftResize,#timeResize{display:none!important}
+#leftTools{max-height:none!important;overflow-y:auto;flex:1;gap:4px;padding:0 0 6px}
+#leftTools .tool{min-height:53px!important;max-height:58px;flex-direction:column!important;justify-content:center!important;align-items:center!important;text-align:center!important;gap:3px!important;padding:5px 2px!important;border-radius:9px!important;border:1px solid transparent!important;font-size:9px!important;color:#aeb9c9!important}
+#leftTools .tool .ico{font-size:19px!important;line-height:21px!important;width:auto!important;min-width:0!important}
+#leftTools .tool.active{background:#1e3551!important;color:#fff!important;border:1px solid #315c88!important}
+#status{font-size:9px;padding:5px 1px;text-align:center;border:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58px}
+#workspace{grid-column:2;grid-row:2;min-width:0;min-height:0;position:relative;overflow:hidden}
+#timeline{grid-column:2;grid-row:3;min-height:120px;background:#111720;border-top:1px solid #354252;overflow:hidden}
+#trackArea{overflow:auto;min-height:0}.timelineHead{height:34px;min-height:34px;background:#151d28;border-bottom:1px solid #303b49;gap:5px;padding:3px 8px}
+.timelineHead strong{display:none}.timelineHead #playBtn{display:none!important}.timelineHead #keyBtn,.timelineHead #copyKeyBtn,.timelineHead #pasteKeyBtn,.timelineHead #cameraKeyBtn,.timelineHead #autoKeyBtn,.timelineHead #loopBtn,.timelineHead #extendTime{display:none!important}
+.timelineHead #undoKeyBtn{display:inline-flex!important}.timelineHead #removeSelectedKeyBtn{display:inline-flex!important}
+.timelineHead #undoKeyBtn,.timelineHead #undoKeyBtn+button{width:29px;height:27px;padding:0}
+.ruler{height:25px;background:#192331;color:#aebbd0}.track{height:35px;background:#121a24}.trackName{width:112px!important;font-size:10px;color:#cbd6e5}.trackLine{left:120px!important;background:repeating-linear-gradient(90deg,transparent 0,transparent 89px,#ffffff0b 90px)}
+#playhead{top:25px!important}.key{width:9px;height:9px;top:13px}
+#panel{position:absolute!important;left:10px!important;top:10px!important;bottom:10px!important;width:min(310px,calc(100% - 20px))!important;max-width:310px!important;max-height:none!important;display:none;z-index:12!important;overflow:auto!important;background:#171e29f5!important;border:1px solid #46556a!important;border-radius:14px!important;padding:14px!important;box-shadow:0 16px 48px #000a!important;backdrop-filter:blur(14px)}
+#panel.open{display:block!important}#panel:not(.open){display:none!important}#panel h3{font-size:14px;margin:0 0 10px}
+.context{display:none!important}#rightQuick{display:none!important}
+#objectDock{display:none;right:10px;top:54px;width:min(230px,calc(100% - 20px));max-height:60%;z-index:18;background:#171e29f5;border-color:#46556a}
+#objectDock.open{display:block!important}.objectRow{min-height:34px}
+#v17TopControls{position:absolute;right:10px;top:10px;display:flex;gap:7px;z-index:10}
+#v17TopControls button{width:38px;height:38px;border-radius:50%;padding:0;background:#171e29eF;border:1px solid #46556a;font-size:17px;box-shadow:0 4px 14px #0005}
+#v17PlayDock{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 0 3px;border-top:1px solid #2c3541}
+#v17Clock{font-size:10px;color:#b8c6d8;font-variant-numeric:tabular-nums}
+#v17Play{width:48px;height:48px;border-radius:12px;background:#1677d2;border:1px solid #55aaff;color:#fff;font-size:22px;padding:0;box-shadow:0 5px 16px #0007}
+#v17ContextTools{display:none;flex-direction:column;gap:5px;padding:4px 0;overflow:auto}
+#leftbar.v17-context #leftTools{display:none}#leftbar.v17-context #v17ContextTools{display:flex}
+#v17ContextTools button{min-height:48px;border:1px solid transparent;background:transparent;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:9px;color:#c2ccda;padding:4px 1px}
+#v17ContextTools button span:first-child{font-size:19px}#v17ContextTools button.active{background:#1e3551;border-color:#315c88;color:#fff}
+#timeline{position:relative}#v17AnimPlus{position:absolute;right:15px;bottom:12px;z-index:8;width:48px;height:48px;border-radius:50%;background:#1685ff;border:0;color:white;font-size:29px;box-shadow:0 5px 18px #0009;display:none}
+#v17AnimPlus.show{display:block}
+#v17AnimPanel{position:absolute;right:12px;bottom:12px;width:min(300px,calc(100% - 24px));max-height:75%;overflow:auto;z-index:25;background:#18212e;border:1px solid #4b607a;border-radius:14px;padding:12px;box-shadow:0 16px 45px #000b;display:none}
+#v17AnimPanel.open{display:block}#v17AnimPanel .animPanelHead{display:flex;align-items:center;gap:8px;margin-bottom:12px}#v17AnimPanel input{width:100%;background:#101722;border:1px solid #3a4b60;border-radius:8px;padding:9px;margin-bottom:10px}#v17AnimPanel button{padding:9px 11px}#v17AnimPanel .createAnim{background:#176fc1;border-color:#3b9bfa}
+.v17Clip{position:absolute;left:120px;top:5px;height:25px;border-radius:6px;background:#126fc2;border:1px solid #4ba7ff;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;white-space:nowrap;min-width:35px;z-index:2;overflow:visible;touch-action:none}
+.v17Clip .clipHandle{position:absolute;top:-5px;bottom:-5px;width:20px;background:#70baff;opacity:.9;cursor:ew-resize}.v17Clip .clipHandle.left{left:0;border-radius:6px 0 0 6px}.v17Clip .clipHandle.right{right:0;border-radius:0 6px 6px 0}
+.v17ClipKeys{position:absolute;inset:0;pointer-events:none}.v17ClipKeys i{position:absolute;top:8px;width:8px;height:8px;background:#fff;border:1px solid #d6ebff;transform:rotate(45deg)}
+#v17AddKey{position:absolute;right:70px;bottom:17px;z-index:8;width:42px;height:42px;border-radius:12px;background:#1e2938;border:1px solid #536b87;color:#fff;font-size:22px;display:none}
+#v17AddKey.show{display:block}.key{touch-action:none}.v17Clip .clipHandle{touch-action:none}.timelineHead #removeSelectedKeyBtn{display:inline-flex!important}#removeSelectedKeyBtn[hidden]{display:none!important}
+@media(max-width:650px){:root{--timeline:176px}#leftbar{width:68px!important;min-width:68px!important;padding-top:max(7px,env(safe-area-inset-top))}#leftTools .tool{min-height:48px!important;font-size:8px!important}#v17Play{width:44px;height:44px}#timeline{min-height:130px}.timelineHead{height:32px;min-height:32px}#v17TopControls{top:max(8px,env(safe-area-inset-top));right:8px}#v17TopControls button{width:35px;height:35px}}
+
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
@@ -168,12 +226,12 @@ button,input,select{font:inherit;color:inherit}button{background:var(--panel2);b
 </head>
 <body>
 <section id="home">
- <div class="homeTop"><div class="brand">MAUSE<span>TR</span> 3D STUDIO</div><span class="tiny">Mobil • Yatay ekran desteği</span></div>
+ <div class="homeTop"><div class="brand">MAUSE<span>TR</span> 3D STUDIO <small style="color:#8b95a5;font-size:10px">V17</small></div></div>
  <div class="homeBody">
   <h1>Projelerim</h1><div class="sub">Çalışmalarını oluştur, kaydet ve paylaş.</div>
   <div class="projectHead"><strong>Son projeler</strong><button class="primary" id="newProject">＋ Yeni proje</button></div>
   <div id="projectGrid" class="projectGrid"></div>
-  <div class="projectHead"><strong>Dosyadan aç</strong><span class="tiny">GLB veya ZIP</span></div>
+  <div class="projectHead"><strong>Dosyadan aç</strong><span class="tiny">3D model veya ZIP</span></div>
   <button id="homeOpen">Dosya seç</button>
   <p class="tiny">Projeler bu cihazın tarayıcısında saklanır. Tarayıcı verilerini temizlemek kayıtları silebilir.</p>
  </div>
@@ -184,7 +242,7 @@ button,input,select{font:inherit;color:inherit}button{background:var(--panel2);b
  <header class="topbar">
   <button id="backHome" class="icon" title="Projeler">⌂</button><strong id="projectTitle">Adsız proje</strong>
   <span class="tiny" id="saveState">Kaydedildi</span><span class="spacer"></span>
-  <button id="undoBtn" title="Geri al">↶</button><button id="redoBtn" title="Yinele">↷</button><button id="saveBtn">Kaydet</button><button id="copySourceBtn" title="HTML kodunu kopyala">Kodu kopyala</button><button id="exportBtn">Dışa aktar</button><button id="videoExportBtn" title="Animasyonu video olarak kaydet">🎬 Video</button><button id="importBtn">＋ Dosya</button><button id="fullscreenBtn" class="icon" title="Tam ekran">⛶</button>
+  <button id="undoBtn" title="Geri al">↶</button><button id="redoBtn" title="Yinele">↷</button><button id="saveBtn">Kaydet</button><button id="copySourceBtn" title="HTML kodunu kopyala">Kodu kopyala</button><button id="exportBtn">Dışa aktar</button><button id="videoExportBtn" title="Animasyonu video olarak kaydet">▤ Video</button><button id="importBtn">＋ Dosya</button><button id="fullscreenBtn" class="icon" title="Tam ekran">⛶</button>
  </header>
  <aside id="leftbar">
   <div id="leftTools">
@@ -198,7 +256,7 @@ button,input,select{font:inherit;color:inherit}button{background:var(--panel2);b
    <button class="tool" data-panel="transform"><span class="ico">↔</span>Taşı</button>
    <button class="tool" data-panel="rotate"><span class="ico">⟳</span>Döndür</button>
    <button class="tool" data-panel="scale"><span class="ico">⤢</span>Boyut</button>
-   <button class="tool" data-panel="rig"><span class="ico">♙</span>Rig</button><button class="tool" data-panel="character"><span class="ico">🕺</span>Karakter</button>
+   <button class="tool" data-panel="rig"><span class="ico">♙</span>Rig</button><button class="tool" data-panel="character"><span class="ico">♙</span>Karakter</button>
    <button class="tool" data-panel="physics"><span class="ico">▦</span>Fizik</button>
    <button class="tool" data-panel="scene"><span class="ico">⚙</span>Sahne</button>
   </div>
@@ -209,70 +267,74 @@ button,input,select{font:inherit;color:inherit}button{background:var(--panel2);b
   <canvas id="view"></canvas>
   <div id="selectionHint">Bir nesne seçmek için dokun</div>
   <div class="context"><button class="icon" id="focusBtn" title="Seçili nesneye odaklan">◎</button><button class="icon" id="deleteBtn" title="Sil">⌫</button></div><div id="rightQuick"></div>
-  <aside id="objectDock"><div class="dockHead"><strong>🧩 Nesneler</strong><button id="refreshObjects" title="Listeyi yenile">↻</button></div><div id="objectList"><div class="dockEmpty">Henüz nesne yok</div></div></aside>
+  <aside id="objectDock"><div class="dockHead"><strong>◇ Nesneler</strong><button id="refreshObjects" title="Listeyi yenile">↻</button></div><div id="objectList"><div class="dockEmpty">Henüz nesne yok</div></div></aside>
   <div id="panel"></div>
  </main>
  <div id="timeResize" title="Zaman çizelgesi yüksekliğini sürükleyerek ayarla"></div>
  <section id="timeline">
-  <div class="timelineHead"><strong>Animasyon</strong><button class="icon" id="playBtn">▶</button><button class="icon" id="keyBtn" title="Bu zamana kare ekle">◆</button><button id="copyKeyBtn" title="Seçili kareyi kopyala">Kare kopyala</button><button id="pasteKeyBtn" title="Kopyalanan kareyi bu zamana yapıştır">Yapıştır</button><button id="cameraKeyBtn" title="Kamera konumunu bu zamana kaydet">📷 Kamera kare</button><button id="undoKeyBtn" title="Son eklenen kareyi geri al">↶</button><button id="deleteKeyBtn" title="Bu zamandaki kareyi sil">Sil kare</button><button id="autoKeyBtn" title="Açıkken playhead konumunda sürükleme ile otomatik kare oluşturur. Bir kareyi seçersen Oto kapalı olsa da o kare düzenlenir.">Oto: Kapalı</button><button class="icon" id="loopBtn">↻</button><span class="tiny" id="timeLabel">0.0 sn</span><span class="spacer"></span><button id="addTrack">＋ İz</button><button id="extendTime">＋ Süre</button></div>
+  <div class="timelineHead"><strong>Animasyon</strong><button id="playBtn" aria-label="Animasyonu oynat">▶ OYNAT</button><button class="icon" id="keyBtn" title="Bu zamana kare ekle">◆</button><button class="icon" id="removeSelectedKeyBtn" title="Seçili kareyi sil" aria-label="Seçili kareyi sil" hidden>−</button><button id="copyKeyBtn" title="Seçili kareyi kopyala">Kare kopyala</button><button id="pasteKeyBtn" title="Kopyalanan kareyi bu zamana yapıştır">Yapıştır</button><button id="cameraKeyBtn" title="Kamera konumunu bu zamana kaydet">Kamera kare</button><button id="undoKeyBtn" title="Son eklenen kareyi geri al">↶</button><button id="autoKeyBtn" title="Açıkken playhead konumunda sürükleme ile otomatik kare oluşturur. Bir kareyi seçersen Oto kapalı olsa da o kare düzenlenir.">Oto: Kapalı</button><button class="icon" id="loopBtn">↻</button><span class="tiny" id="timeLabel">0.0 sn</span><span class="spacer"></span><button id="extendTime">＋ Süre</button></div>
   <div id="trackArea"><div class="ruler" id="ruler"></div><div id="tracks"></div><div id="playhead"></div></div>
  </section>
 </section>
-<input type="file" id="fileInput" accept=".glb,.gltf,.zip,model/gltf-binary,model/gltf+json">
+<input type="file" id="fileInput" accept=".glb,.gltf,.fbx,.obj,.stl,.zip,model/gltf-binary,model/gltf+json,model/obj,model/stl"><input type="file" id="audioFileInput" accept="audio/*" hidden>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
+import {OBJLoader} from 'three/addons/loaders/OBJLoader.js';
+import {MTLLoader} from 'three/addons/loaders/MTLLoader.js';
+import {STLLoader} from 'three/addons/loaders/STLLoader.js';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 
 const $=id=>document.getElementById(id);
 const home=$('home'),editor=$('editor'),panel=$('panel'),canvas=$('view'),fileInput=$('fileInput');
 $('leftbar').insertBefore(panel,$('status'));
 let project={id:'',name:'Yeni proje',created:Date.now(),objects:[],duration:10};
-let selected=null,activePanel='objects',playing=false,loop=true,currentTime=0,lastTime=0,raf=0;const mixers=[];
+let selected=null,activePanel='objects',playing=false,loop=true,currentTime=0,lastTime=0,raf=0;const mixers=[];let activeSkeletonHelper=null;const projectAudio=new Audio();projectAudio.preload='auto';let projectAudioUrl=null;
 let keyframes=[],trackNames=[],cameraKeyframes=[],copiedKeyframe=null;
 let historyStack=[],redoStack=[],historyLock=false;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x292d34);
 scene.fog=new THREE.Fog(0x292d34,25,80);
 const camera=new THREE.PerspectiveCamera(50,1,.1,500);camera.position.set(7,6,9);
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,preserveDrawingBuffer:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,preserveDrawingBuffer:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.shadowMap.enabled=false;renderer.shadowMap.type=THREE.PCFShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.enableRotate=true;controls.enablePan=true;controls.enableZoom=true;controls.touches.ONE=THREE.TOUCH.ROTATE;controls.touches.TWO=THREE.TOUCH.DOLLY_PAN;
 const transform=new TransformControls(camera,renderer.domElement);scene.add(transform.getHelper());
 transform.addEventListener('dragging-changed',e=>{controls.enabled=!e.value;if(e.value)pushHistory()});
 transform.addEventListener('objectChange',()=>{if(selected)refreshPanel();});
 scene.add(new THREE.HemisphereLight(0xffffff,0x50566a,2));
-const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.name='Güneş ışığı';sun.position.set(6,10,7);sun.castShadow=true;scene.add(sun);
+const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.name='Güneş ışığı';sun.position.set(6,10,7);sun.castShadow=false;scene.add(sun);
 const sunHandle=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),new THREE.MeshBasicMaterial({color:0xffd36a,depthTest:false}));
 sunHandle.name='Güneş ışığı seçici';sunHandle.position.copy(sun.position);sunHandle.userData.isLightHandle=true;sunHandle.userData.isEditorHelper=true;sunHandle.userData.lightRef=sun;scene.add(sunHandle);
 const grid=new THREE.GridHelper(40,40,0x505968,0x363d48);scene.add(grid);
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x343941,roughness:1}));
-floor.rotation.x=-Math.PI/2;floor.position.y=-.03;floor.receiveShadow=true;floor.name='Zemin';scene.add(floor);
+floor.rotation.x=-Math.PI/2;floor.position.y=-.03;floor.receiveShadow=false;floor.name='Zemin';scene.add(floor);
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 function resize(){const r=$('workspace').getBoundingClientRect();if(!r.width||!r.height)return;camera.aspect=r.width/r.height;camera.updateProjectionMatrix();renderer.setSize(r.width,r.height,false)}
 new ResizeObserver(resize).observe($('workspace'));
-const clock=new THREE.Clock();function render(){requestAnimationFrame(render);const dt=clock.getDelta();mixers.forEach(m=>m.update(dt));controls.update();renderer.render(scene,camera)}render();
+const clock=new THREE.Clock();let lastRenderAt=0;function render(now=0){requestAnimationFrame(render);if(now-lastRenderAt<32)return;lastRenderAt=now;clock.getDelta();controls.update();updateBoneHandles();renderer.render(scene,camera)}render();
 
 function setStatus(s){$('status').textContent=s}
 function uuid(){return Math.random().toString(36).slice(2,10)}
 function pushHistory(){
  if(historyLock||!project.id)return;
- const snap=projectSnapshot();
- historyStack.push(JSON.stringify(snap));if(historyStack.length>40)historyStack.shift();
- redoStack=[];syncHistoryButtons();
+ try{const entry=JSON.stringify(projectSnapshot());if(entry.length>2000000){setStatus('Sahne çok büyük; geçmiş kaydı atlandı.');return}
+  historyStack.push(entry);while(historyStack.length>12||historyStack.reduce((n,x)=>n+x.length,0)>6000000)historyStack.shift();redoStack=[];syncHistoryButtons();
+ }catch(err){console.warn('Geçmiş kaydı atlandı:',err);fullscreenNotice('Geçmiş kaydı oluşturulamadı; işlem devam edebilir.')}
 }
 function syncHistoryButtons(){if($('undoBtn'))$('undoBtn').disabled=!historyStack.length;if($('redoBtn'))$('redoBtn').disabled=!redoStack.length}
 function undoAction(){
  if(!historyStack.length)return;
- redoStack.push(JSON.stringify(projectSnapshot()));
+ try{redoStack.push(JSON.stringify(projectSnapshot()))}catch(err){setStatus('Yineleme geçmişi oluşturulamadı.');return}
  const snap=JSON.parse(historyStack.pop());historyLock=true;loadSnapshot(snap);historyLock=false;syncHistoryButtons();saveProject(false);setStatus('İşlem geri alındı');
 }
 function redoAction(){
  if(!redoStack.length)return;
- historyStack.push(JSON.stringify(projectSnapshot()));
+ try{historyStack.push(JSON.stringify(projectSnapshot()))}catch(err){setStatus('Geri alma geçmişi oluşturulamadı.');return}
  const snap=JSON.parse(redoStack.pop());historyLock=true;loadSnapshot(snap);historyLock=false;syncHistoryButtons();saveProject(false);setStatus('İşlem yinelendi');
 }
 $('undoBtn').onclick=undoAction;$('redoBtn').onclick=redoAction;
@@ -289,7 +351,7 @@ function refreshObjectList(){
   const ico=document.createElement('span');ico.className='objIcon';ico.textContent=icon;
   const del=document.createElement('button');del.className='objDelete';del.textContent='×';del.title='Nesneyi sil';
   row.append(ico,name,del);row.addEventListener('click',()=>select(o));
-  del.addEventListener('click',e=>{e.stopPropagation();pushHistory();scene.remove(o);if(selected===o)select(null);drawTracks();refreshObjectList();saveProject(false)});
+  del.addEventListener('click',e=>{e.stopPropagation();pushHistory();const wasSelected=selected===o;if(wasSelected){transform.detach();selected=null}removeSceneObject(o);if(wasSelected)select(null);drawTracks();refreshObjectList();saveProject(false)});
   root.append(row);
  });
 }
@@ -309,7 +371,7 @@ function addObject(type='Küp'){
 const defaultToolsHTML=$('leftTools').innerHTML;
 $('leftTools').querySelectorAll('.tool[data-panel]').forEach(b=>b.onclick=()=>{activePanel=b.dataset.panel;panel.style.display='block';refreshPanel()});
 $('navHome').onclick=()=>{saveProject(false);editor.style.display='none';home.style.display='flex';};
-let selectedLight=null, selectedKeyTime=null, autoKey=false, lastAddedKey=null;
+let selectedLight=null, selectedKeyTime=null, selectedKeyKind='object', autoKey=false, lastAddedKey=null;
 function setContextTools(kind){
  const q=$('rightQuick');
  if(kind==='light'){
@@ -320,26 +382,94 @@ function setContextTools(kind){
  q.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const a=b.dataset.q;if(a==='clear')select(null);else if(a==='delete')$('deleteBtn').click();else if(['translate','rotate','scale'].includes(a)){transform.setMode(a);q.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b))}else{activePanel=a;refreshPanel()}});
 }
 
+let activeBoneHandles=null,activeBones=[];
+const _boneMatrix=new THREE.Matrix4(),_bonePosition=new THREE.Vector3(),_boneScale=new THREE.Vector3(),_boneQuat=new THREE.Quaternion();
+function removeSkeletonHelper(){
+ if(activeSkeletonHelper){scene.remove(activeSkeletonHelper);activeSkeletonHelper.dispose?.();activeSkeletonHelper=null}
+ if(activeBoneHandles){scene.remove(activeBoneHandles);activeBoneHandles.geometry?.dispose?.();activeBoneHandles.material?.dispose?.();activeBoneHandles=null}
+ activeBones=[];
+}
+function findModelRoot(obj){let root=obj;while(root.parent&&root.parent!==scene)root=root.parent;return root}
+function animationOwner(obj=selected){if(!obj)return null;const root=findModelRoot(obj);root.userData.id=root.userData.id||uuid();return root}
+function animationTarget(obj=selected){if(!obj)return null;obj.userData.id=obj.userData.id||uuid();return obj}
+function updateBoneHandles(){
+ if(!activeBoneHandles||!activeBones.length)return;
+ for(let i=0;i<activeBones.length;i++){
+  activeBones[i].getWorldPosition(_bonePosition);
+  _boneMatrix.compose(_bonePosition,_boneQuat,_boneScale.setScalar(activeBoneHandles.userData.markerScale));
+  activeBoneHandles.setMatrixAt(i,_boneMatrix);
+ }
+ activeBoneHandles.instanceMatrix.needsUpdate=true;
+}
+function colorBoneHandles(){
+ if(!activeBoneHandles)return;
+ for(let i=0;i<activeBones.length;i++)activeBoneHandles.setColorAt(i,activeBones[i]===selected?new THREE.Color(0x45f2ff):new THREE.Color(0xffc247));
+ if(activeBoneHandles.instanceColor)activeBoneHandles.instanceColor.needsUpdate=true;
+}
+function showSkeletonFor(obj){
+ removeSkeletonHelper();if(!obj)return;
+ const root=findModelRoot(obj);const boneSet=new Set();root.traverse(n=>{if(n.isBone){n.userData=n.userData||{};n.userData.id=n.userData.id||uuid();n.userData.isRigBone=true;boneSet.add(n)}if(n.isSkinnedMesh&&n.skeleton)n.skeleton.bones.forEach((b,i)=>{b.userData=b.userData||{};b.userData.id=b.userData.id||uuid();b.userData.isRigBone=true;b.name=b.name||('Kemik '+(i+1));boneSet.add(b)})});
+ activeBones=[...boneSet];
+ if(activeBones.length){
+  activeSkeletonHelper=new THREE.SkeletonHelper(root);activeSkeletonHelper.name='İskelet kemikleri';activeSkeletonHelper.userData.isEditorHelper=true;activeSkeletonHelper.material.depthTest=false;activeSkeletonHelper.material.transparent=true;activeSkeletonHelper.material.opacity=.9;activeSkeletonHelper.renderOrder=1000;scene.add(activeSkeletonHelper);
+  const bounds=new THREE.Box3().setFromObject(root),size=bounds.getSize(new THREE.Vector3());const markerScale=Math.max(.025,Math.min(.085,size.length()*.009));
+  activeBoneHandles=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),new THREE.MeshBasicMaterial({color:0xffffff,depthTest:false,transparent:true,opacity:.98}),activeBones.length);
+  activeBoneHandles.name='Kemik eklem seçim noktaları';activeBoneHandles.userData.isEditorHelper=true;activeBoneHandles.userData.markerScale=markerScale;activeBoneHandles.frustumCulled=false;activeBoneHandles.renderOrder=1001;scene.add(activeBoneHandles);colorBoneHandles();updateBoneHandles();
+ }
+}
 function select(obj){
  selected=obj||null;selectedLight=null;activePanel=selected?'selected':'quick';
+ if(selected?.userData?.isRigBone)addTrackFor(selected);
  transform.detach();
- if(selected&&selected!==floor)transform.attach(selected);
+ if(selected&&selected!==floor){transform.attach(selected);showSkeletonFor(selected)}else removeSkeletonHelper();colorBoneHandles();
  $('selectionHint').textContent=selected?selected.name:'Bir nesne seçmek için dokun';
- if(selected&&selected!==floor)setContextTools('object');
- else{$('rightQuick').innerHTML='';}
- $('leftbar').classList.remove('contextMode');
- refreshPanel();refreshObjectList();
+ if(selected&&selected!==floor)setContextTools('object');else{$('rightQuick').innerHTML='';}
+ $('leftbar').classList.remove('contextMode');refreshPanel();refreshObjectList();
 }
-function selectLight(light,helper){
- selected=null;selectedLight=light;activePanel='lighting';transform.detach();
- $('selectionHint').textContent=light.name||'Işık';
- setContextTools('light');refreshPanel();refreshObjectList();
-}
-canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(scene.children.filter(o=>o.isMesh&&o!==floor),true);if(hits.length){let o=hits[0].object;if(o.userData.isLightHandle){selectLight(o.userData.lightRef,o);return}while(o.parent&&!o.userData.id&&o.parent!==scene)o=o.parent;select(o)}else if(!transform.dragging){select(null);activePanel='quick';refreshPanel()}});
+function selectLight(light,helper){selected=null;selectedLight=light;activePanel='lighting';transform.detach();removeSkeletonHelper();$('selectionHint').textContent=light.name||'Işık';setContextTools('light');refreshPanel();refreshObjectList()}
+let pickPointer=null;
+canvas.addEventListener('pointerdown',e=>{
+ if(e.button!==undefined&&e.button!==0)return;
+ pickPointer={id:e.pointerId,x:e.clientX,y:e.clientY,type:e.pointerType||'mouse',time:performance.now()};
+}, {passive:true});
+canvas.addEventListener('pointerup',e=>{
+ const down=pickPointer;pickPointer=null;
+ if(!down||down.id!==e.pointerId)return;
+ const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);
+ // Orbit/transform drags are navigation gestures, never selection taps.
+ if(moved>(down.type==='touch'?10:5)||transform.dragging||transform.axis)return;
+ const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);
+ if(activeBoneHandles){
+  const markers=raycaster.intersectObject(activeBoneHandles,false);
+  if(markers.length&&markers[0].instanceId!==undefined){const bone=activeBones[markers[0].instanceId];if(bone){select(bone);setStatus('Eklem seçildi: '+bone.name);return}}
+ }
+ if(activeSkeletonHelper){
+  const bh=raycaster.intersectObject(activeSkeletonHelper,true);
+  if(bh.length){
+   const root=findModelRoot(selected||activeSkeletonHelper);let bones=[];
+   root.traverse(n=>{if(n.isSkinnedMesh&&n.skeleton)bones.push(...n.skeleton.bones)});
+   if(bones.length){const point=bh[0].point;let nearest=bones[0],dist=Infinity;bones.forEach(b=>{const v=new THREE.Vector3();b.getWorldPosition(v);const d=v.distanceTo(point);if(d<dist){dist=d;nearest=b}});select(nearest);setStatus('Kemik seçildi: '+nearest.name);return}
+  }
+ }
+ const candidates=scene.children.filter(o=>o!==floor&&o!==grid&&!o.userData.isEditorHelper&&o!==transform.getHelper()&&!(o.isLight||o.isCamera));
+ const hits=raycaster.intersectObjects(candidates,true);
+ if(hits.length){const hit=hits[0].object;if(hit.userData.isLightHandle){selectLight(hit.userData.lightRef,hit);return}select(findModelRoot(hit))}
+ else if(!transform.dragging){select(null);activePanel='quick';refreshPanel()}
+}, {passive:true});
+canvas.addEventListener('pointercancel',()=>{pickPointer=null},{passive:true});
 function focusSelected(){if(!selected)return;controls.target.copy(selected.position);camera.position.copy(selected.position).add(new THREE.Vector3(4,3,5));controls.update()}
 $('focusBtn').onclick=focusSelected;
-$('deleteBtn').onclick=()=>{if(!selected)return;pushHistory();scene.remove(selected);transform.detach();selected=null;selectedLight=null;select(null);drawTracks();saveProject(false)};
-function addTrackFor(obj){if(!trackNames.includes(obj.name))trackNames.push(obj.name);drawTracks()}
+function removeObjectTracks(obj){
+ const root=findModelRoot(obj);const ids=new Set([root?.userData?.id,obj?.userData?.id]);const names=new Set([root?.name,obj?.name]);
+ obj?.traverse?.(n=>{if(n.userData?.id)ids.add(n.userData.id);if(n.name)names.add(n.name)});
+ keyframes=keyframes.filter(k=>!(ids.has(k.objectId)||( !k.objectId&&names.has(k.name))));
+ trackNames=trackNames.filter(n=>!names.has(n));
+ if(lastAddedKey&&ids.has(lastAddedKey.objectId))lastAddedKey=null;
+ selectedKeyTime=null;
+}
+function removeSceneObject(obj){if(!obj)return;removeObjectTracks(obj);scene.remove(obj);obj.traverse?.(n=>{if(n.geometry&&n.geometry.dispose)n.geometry.dispose();if(n.material){(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>m?.dispose?.())}});}
+$('deleteBtn').onclick=()=>{if(!selected)return;pushHistory();const doomed=selected;transform.detach();removeSceneObject(doomed);selected=null;selectedLight=null;select(null);drawTracks();refreshObjectList();saveProject(false)};
+function addTrackFor(obj){if(!obj)return;obj.userData.id=obj.userData.id||uuid();const n=obj.name||'Nesne';if(!trackNames.includes(n))trackNames.push(n);drawTracks()}
 function refreshPanel(){
  panel.style.display='block';
  const tools=[...$('leftTools').querySelectorAll('.tool')];tools.forEach(t=>t.classList.toggle('active',t.dataset.panel===activePanel));
@@ -349,29 +479,29 @@ function refreshPanel(){
   $('objMove').onclick=()=>{transform.setMode('translate');activePanel='transform';refreshPanel()};$('objRotate').onclick=()=>{transform.setMode('rotate');activePanel='rotate';refreshPanel()};$('objScale').onclick=()=>{transform.setMode('scale');activePanel='scale';refreshPanel()};$('objMaterial').onclick=()=>{activePanel='material';refreshPanel()};$('objDuplicate').onclick=()=>{pushHistory();const c=selected.clone();c.position.x+=1;c.userData={...selected.userData,id:uuid()};scene.add(c);select(c);addTrackFor(c)};$('objDelete').onclick=()=>$('deleteBtn').click();
   ['x','y','z'].forEach(a=>{$('pos_'+a).onchange=e=>selected.position[a]=+e.target.value;$('rot_'+a).onchange=e=>selected.rotation[a]=+e.target.value*Math.PI/180;$('scl_'+a).onchange=e=>selected.scale[a]=Math.max(.01,+e.target.value)});
  }else if(activePanel==='quick'){
-  panel.innerHTML=`<h3>Sahne araçları</h3><p class="tiny">Bir işlem seç veya sol menüden bölüm aç.</p><div class="panelActions"><button id="quickModels" class="primary">＋ Modeller</button><button id="quickLights">☼ Işık ekle</button><button id="quickCamera">▣ Kamera</button><button id="quickSave">💾 Kaydet</button><button id="quickExport">↗ Dışa aktar</button></div>`;
+  panel.innerHTML=`<h3>Sahne araçları</h3><p class="tiny">Bir işlem seç veya sol menüden bölüm aç.</p><div class="panelActions"><button id="quickModels" class="primary">＋ Modeller</button><button id="quickLights">☼ Işık ekle</button><button id="quickCamera">▣ Kamera</button><button id="quickSave">▣ Kaydet</button><button id="quickExport">↗ Dışa aktar</button></div>`;
   $('quickModels').onclick=()=>{activePanel='objects';refreshPanel()};$('quickLights').onclick=()=>{activePanel='lighting';refreshPanel()};$('quickCamera').onclick=()=>{activePanel='camera';refreshPanel()};$('quickSave').onclick=()=>saveProject(true);$('quickExport').onclick=()=>exportProject();
  }else if(activePanel==='objects'){
  panel.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h3>Modeller</h3><button id="closePanel">✕</button></div><div class="sectionLabel">Standart şekiller</div><div id="modelsGrid">${[['Küp','⬡'],['Küre','◯'],['Silindir','▤'],['Koni','△'],['Torus','◎'],['Düzlem','▱']].map(([x,ic])=>`<button class="modelTile" data-add="${x}"><span class="shape">${ic}</span>${x}</button>`).join('')}</div><div class="sectionLabel">Özel modeller</div><div class="panelActions"><button id="openAssets" class="primary">＋ İçe aktar</button><button id="openLibrary">▦ Kaydettiklerim</button></div><div class="panelActions"><button id="dup">Kopyala</button><button id="focus2">Odaklan</button></div>`;
   $('closePanel').onclick=()=>{activePanel='quick';refreshPanel()};panel.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{activePanel='objects';addObject(b.dataset.add)});panel.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>transform.setMode(b.dataset.mode));$('openAssets').onclick=()=>{activePanel='assets';refreshPanel()};$('openLibrary').onclick=()=>{activePanel='assets';refreshPanel()};$('dup').onclick=()=>{if(selected){pushHistory();const c=selected.clone();c.position.x+=1;c.userData={...selected.userData,id:uuid()};scene.add(c);select(c);addTrackFor(c)}};$('focus2').onclick=focusSelected;
  }else if(activePanel==='character'){
-  panel.innerHTML=`<h3>Karakter animasyonları</h3><p class="tiny">Seçili karakter veya model için temel hareket anahtar kareleri üretir.</p><div class="panelActions"><button id="charWalk">🚶 Yürüme</button><button id="charJump">⬆ Zıplama</button><button id="charWave">👋 Selamlama</button></div><p class="tiny">Not: Bunlar modelin konum/dönüş animasyonlarıdır. Gerçek iskeletli karakter klipleri GLB içinden oynatılır.</p>`;
+  panel.innerHTML=`<h3>Karakter animasyonları</h3><p class="tiny">Seçili karakter veya model için temel hareket anahtar kareleri üretir.</p><div class="panelActions"><button id="charWalk">↝ Yürüme</button><button id="charJump">↑ Zıplama</button><button id="charWave">⌁ Selamlama</button></div><p class="tiny">Not: Bunlar modelin konum/dönüş animasyonlarıdır. Gerçek iskeletli karakter klipleri GLB içinden oynatılır.</p>`;
   const makeMotion=(kind)=>{
    if(!selected){setStatus('Önce karakteri/nesneyi seç.');return}
-   pushHistory();const id=selected.userData.id||(selected.userData.id=uuid()),base={p:selected.position.toArray(),r:selected.rotation.toArray(),sc:selected.scale.toArray()};
+   pushHistory();const owner=animationOwner();const id=owner.userData.id,base={p:owner.position.toArray(),r:owner.rotation.toArray(),sc:owner.scale.toArray()};
    const duration=kind==='walk'?1.2:kind==='jump'?1.4:1.6;const start=currentTime;
    const samples=kind==='walk'?[0,.3,.6,.9,1.2].map((t,i)=>({t,y:base.p[1]+(i%2?-.06:0),rz:(i%2?-.08:.08)})):
     kind==='jump'?[0,.35,.7,1.05,1.4].map((t,i)=>({t,y:base.p[1]+([0,.7,1,.7,0][i]),rz:0})):
     [0,.4,.8,1.2,1.6].map((t,i)=>({t,y:base.p[1],rz:[0,-.35,.35,-.35,0][i]}));
    samples.forEach(v=>{const f={objectId:id,name:selected.name,time:start+v.t,position:[base.p[0],v.y,base.p[2]],rotation:[base.r[0],base.r[1],base.r[2]+v.rz],scale:base.sc.slice()};const ix=keyframes.findIndex(k=>k.objectId===id&&Math.abs(k.time-f.time)<.015);if(ix>=0)keyframes[ix]=f;else keyframes.push(f)});
-   keyframes.sort((a,b)=>a.time-b.time);if(!trackNames.includes(selected.name))trackNames.push(selected.name);project.duration=Math.max(project.duration,start+duration);drawTracks();saveProject(false);setStatus('Karakter hareketi eklendi: '+(kind==='walk'?'Yürüme':kind==='jump'?'Zıplama':'Selamlama'));
+   keyframes.sort((a,b)=>a.time-b.time);if(!trackNames.includes(animationOwner().name))trackNames.push(animationOwner().name);project.duration=Math.max(project.duration,start+duration);drawTracks();saveProject(false);setStatus('Karakter hareketi eklendi: '+(kind==='walk'?'Yürüme':kind==='jump'?'Zıplama':'Selamlama'));
   };
   $('charWalk').onclick=()=>makeMotion('walk');$('charJump').onclick=()=>makeMotion('jump');$('charWave').onclick=()=>makeMotion('wave');
  }else if(activePanel==='assets'){
   const saved=JSON.parse(localStorage.getItem('mausetr_saved_models')||'[]');
   panel.innerHTML=`<h3>Dosyalar ve modeller</h3><p class="tiny">Cihazından GLB, GLTF veya ZIP model açabilir ya da seçili modeli kendi kütüphanene kaydedebilirsin.</p><div class="panelActions"><button id="assetImport" class="primary">＋ Dosya içe aktar</button><button id="assetSave" ${selected?'':'disabled'}>Kütüphaneye kaydet</button><button id="assetExport" ${selected?'':'disabled'}>Modeli dışa aktar</button></div><h3 style="margin-top:16px">Model kütüphanem</h3><div id="savedModelList"></div>`;
   $('assetImport').onclick=()=>fileInput.click();
-  $('assetSave').onclick=()=>{if(!selected)return;const arr=JSON.parse(localStorage.getItem('mausetr_saved_models')||'[]');arr.push({name:selected.name,geometry:selected.geometry.type,scale:selected.scale.toArray(),color:'#'+selected.material.color.getHexString(),roughness:selected.material.roughness,metalness:selected.material.metalness});localStorage.setItem('mausetr_saved_models',JSON.stringify(arr));refreshPanel();setStatus('Model kütüphaneye kaydedildi')};
+  $('assetSave').onclick=()=>{if(!selected)return;try{const arr=JSON.parse(localStorage.getItem('mausetr_saved_models')||'[]'),mesh=selected.isMesh?selected:null,mat=mesh?(Array.isArray(mesh.material)?mesh.material[0]:mesh.material):null;if(!mesh||!mesh.geometry||!mat?.color){const msg='Bu seçim Group veya çok parçalı model. Basit kütüphane kaydı tek Mesh destekliyor; modeli dışa aktarabilirsin.';setStatus(msg);alert(msg);return}arr.push({name:selected.name,geometry:mesh.geometry.type,scale:selected.scale.toArray(),color:'#'+mat.color.getHexString(),roughness:mat.roughness,metalness:mat.metalness});localStorage.setItem('mausetr_saved_models',JSON.stringify(arr));refreshPanel();setStatus('Model kütüphaneye kaydedildi')}catch(err){fullscreenNotice('Model kütüphaneye kaydedilemedi: depolama alanı dolu olabilir.')}};
   $('assetExport').onclick=()=>{if(!selected)return;new GLTFExporter().parse(selected,result=>{const blob=result instanceof ArrayBuffer?new Blob([result],{type:'model/gltf-binary'}):new Blob([JSON.stringify(result)],{type:'model/gltf+json'});downloadBlob(blob,(selected.name||'model')+'.glb')},err=>alert('Model dışa aktarılamadı: '+err.message),{binary:true})};
   const list=$('savedModelList');if(!saved.length)list.innerHTML='<p class="tiny">Henüz kaydedilmiş model yok.</p>';else saved.forEach((m,i)=>{const row=document.createElement('div');row.className='panelActions';row.innerHTML=`<button data-load-model="${i}">${m.name}</button><button data-remove-model="${i}">Sil</button>`;list.append(row)});
   list.querySelectorAll('[data-load-model]').forEach(b=>b.onclick=()=>{const m=saved[+b.dataset.loadModel];const obj=addObject(m.geometry==='SphereGeometry'?'Küre':m.geometry==='CylinderGeometry'?'Silindir':m.geometry==='ConeGeometry'?'Koni':m.geometry==='TorusGeometry'?'Torus':'Küp');obj.name=m.name+' kopya';obj.scale.fromArray(m.scale||[1,1,1]);obj.material.color.set(m.color||'#8db8e8');obj.material.roughness=m.roughness??.6;obj.material.metalness=m.metalness??0;addTrackFor(obj);saveProject(false)});
@@ -387,7 +517,7 @@ function refreshPanel(){
    <div class="field"><label>Renk</label><input id="lightColor" type="color" value="#${target.color.getHexString()}"></div>
    ${target.isPointLight?`<div class="field"><label>Mesafe</label><input id="lightDistance" type="range" min="1" max="60" value="${target.distance||20}"></div>`:''}
    <button id="lightDone">Işık seçimini bitir</button>`:
-   `<div class="field"><label>Ortam</label><input id="amb" type="range" min="0" max="4" step=".1" value="2"></div><div class="field"><label>Güneş</label><input id="sun" type="range" min="0" max="5" step=".1" value="${sun.intensity}"></div><div class="field"><label>Gölge</label><input id="shadow" type="checkbox" checked></div><div class="sectionLabel">Yeni ışık ekle</div><div class="panelActions"><button id="addLight">＋ Noktasal</button><button id="addDirectional">＋ Yönlü</button><button id="addSpot">＋ Spot</button></div><p class="tiny">Işık türünü seç, sonra sahnede konumlandır.</p>`}`;
+   `<div class="field"><label>Ortam</label><input id="amb" type="range" min="0" max="4" step=".1" value="${scene.children.find(o=>o.isHemisphereLight)?.intensity??2}"></div><div class="field"><label>Güneş</label><input id="sun" type="range" min="0" max="5" step=".1" value="${sun.intensity}"></div><div class="field"><label>Gölge</label><input id="shadow" type="checkbox" ${renderer.shadowMap.enabled?'checked':''}></div><div class="sectionLabel">Yeni ışık ekle</div><div class="panelActions"><button id="addLight">＋ Noktasal</button><button id="addDirectional">＋ Yönlü</button><button id="addSpot">＋ Spot</button></div><p class="tiny">Işık türünü seç, sonra sahnede konumlandır.</p>`}`;
   if(target){
    $('lightPower').oninput=e=>target.intensity=+e.target.value;
    $('lightColor').oninput=e=>target.color.set(e.target.value);
@@ -400,6 +530,10 @@ function refreshPanel(){
    const makeLight=(kind)=>{let l;if(kind==='point'){l=new THREE.PointLight(0xffffff,30,20);l.name='Noktasal ışık'}else if(kind==='spot'){l=new THREE.SpotLight(0xffffff,45,30,Math.PI/6,.25,1);l.name='Spot ışık'}else{l=new THREE.DirectionalLight(0xffffff,2.5);l.name='Yönlü ışık'}l.position.set(2,4,2);l.castShadow=true;scene.add(l);const h=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),new THREE.MeshBasicMaterial({color:kind==='point'?0x8be7ff:kind==='spot'?0xffb36b:0xffd36a,depthTest:false}));h.position.copy(l.position);h.userData.isLightHandle=true;h.userData.isEditorHelper=true;h.userData.lightRef=l;scene.add(h);selectLight(l,h);setStatus(l.name+' eklendi')};$('addLight').onclick=()=>makeLight('point');$('addDirectional').onclick=()=>makeLight('directional');$('addSpot').onclick=()=>makeLight('spot');
   }
 
+ }else if(activePanel==='sky'){
+  const bg=scene.background?.isColor?'#'+scene.background.getHexString():'#292d34',fog=scene.fog,hemi=scene.children.find(o=>o.isHemisphereLight);
+  panel.innerHTML=`<h3>Gökyüzü</h3><div class="field"><label>Arka plan</label><input id="skyColor" type="color" value="${bg}"></div><label><input id="fogEnabled" type="checkbox" ${fog?'checked':''}> Sis etkin</label><div class="field"><label>Sis rengi</label><input id="fogColor" type="color" value="${fog?.color?'#'+fog.color.getHexString():bg}"></div><div class="field"><label>Sis başlangıç</label><input id="fogNear" type="range" min="1" max="100" value="${fog?.near??25}"></div><div class="field"><label>Sis bitiş</label><input id="fogFar" type="range" min="10" max="300" value="${fog?.far??80}"></div><div class="field"><label>Ortam ışığı</label><input id="skyAmbient" type="range" min="0" max="4" step=".1" value="${hemi?.intensity??2}"></div>`;
+  $('skyColor').oninput=e=>scene.background.set(e.target.value);$('fogEnabled').onchange=e=>{if(e.target.checked)scene.fog=new THREE.Fog($('fogColor').value,+$('fogNear').value,+$('fogFar').value);else scene.fog=null};$('fogColor').oninput=e=>{if(scene.fog)scene.fog.color.set(e.target.value)};$('fogNear').oninput=e=>{if(scene.fog)scene.fog.near=+e.target.value};$('fogFar').oninput=e=>{if(scene.fog)scene.fog.far=+e.target.value};$('skyAmbient').oninput=e=>{if(hemi)hemi.intensity=+e.target.value};
  }else if(activePanel==='camera'){
   panel.innerHTML=`<h3>Kamera</h3><div class="field"><label>Görüş açısı</label><input id="fov" type="range" min="25" max="90" value="${camera.fov}"></div><button id="resetCam">Kamerayı sıfırla</button>`;$('fov').oninput=e=>{camera.fov=+e.target.value;camera.updateProjectionMatrix()};$('resetCam').onclick=()=>{camera.position.set(7,6,9);controls.target.set(0,0,0);camera.fov=50;camera.updateProjectionMatrix()};
  
@@ -409,6 +543,9 @@ function refreshPanel(){
   transform.setMode(mode);
   $('mTranslate').onclick=()=>transform.setMode('translate');$('mRotate').onclick=()=>transform.setMode('rotate');$('mScale').onclick=()=>transform.setMode('scale');
   $('axisX').onclick=()=>{transform.showX=true;transform.showY=false;transform.showZ=false};$('axisY').onclick=()=>{transform.showX=false;transform.showY=true;transform.showZ=false};$('axisZ').onclick=()=>{transform.showX=false;transform.showY=false;transform.showZ=true};$('axisAll').onclick=()=>{transform.showX=transform.showY=transform.showZ=true};
+ }else if(activePanel==='audio'){
+  panel.innerHTML=`<h3>Ses</h3><p class="tiny">Ses dosyası zaman çizelgesi oynatımı ve video kaydıyla birlikte çalışır. Ses dosyası geçici olarak bu oturumda tutulur; proje dosyasına kalıcı eklenmez.</p><div class="panelActions"><button id="audioChoose" class="primary">♫ Ses dosyası seç</button><button id="audioRemove">Kaldır</button></div><div class="field"><label>Ses seviyesi</label><input id="audioVolume" type="range" min="0" max="1" step=".01" value="${projectAudio.volume}"></div><div class="tiny">${projectAudioUrl?'Ses yüklendi':'Henüz ses yok'}</div>`;
+  $('audioChoose').onclick=()=>$('audioFileInput').click();$('audioRemove').onclick=()=>{projectAudio.pause();projectAudio.removeAttribute('src');projectAudio.load();if(projectAudioUrl)URL.revokeObjectURL(projectAudioUrl);projectAudioUrl=null;refreshPanel();setStatus('Ses kaldırıldı')};$('audioVolume').oninput=e=>projectAudio.volume=+e.target.value;
  }else if(activePanel==='rig'){
   const skels=[];if(selected)selected.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)skels.push(o)});
   const clips=selected?.userData.clips||[];
@@ -420,7 +557,7 @@ function refreshPanel(){
   panel.innerHTML=`<h3>Fizik</h3><p class="tiny">Basit çarpışma ve yerçekimi simülasyonu. Etkinleştirilen modeller zeminle ve birbirleriyle çarpışır.</p>${selected?`<label><input id="physicsOn" type="checkbox" ${selected.userData.physics?'checked':''}> Bu nesnede fiziği etkinleştir</label>`:'<p class="tiny">Fizik ayarı için bir nesne seç.</p>'}<div class="field"><label>Yerçekimi</label><input id="gravity" type="range" min="0" max="25" step=".5" value="9.8"></div><button id="runPhysics">Fiziği çalıştır</button><button id="stopPhysics">Durdur</button>`;
   if(selected)$('physicsOn').onchange=e=>{selected.userData.physics=e.target.checked};$('runPhysics').onclick=()=>startPhysics();$('stopPhysics').onclick=()=>stopPhysics();
  }else{
-  panel.innerHTML=`<h3>Sahne ayarları</h3><div class="field"><label>Arka plan</label><input id="bgColor" type="color" value="#292d34"></div><div class="field"><label>Süre (sn)</label><input id="duration" type="range" min="2" max="60" value="${project.duration}"></div><button id="gridToggle">Izgarayı aç/kapat</button>`;
+  panel.innerHTML=`<h3>Sahne ayarları</h3><div class="field"><label>Arka plan</label><input id="bgColor" type="color" value="${scene.background?.isColor?'#'+scene.background.getHexString():'#292d34'}"></div><div class="field"><label>Süre (sn)</label><input id="duration" type="range" min="2" max="60" value="${project.duration}"></div><button id="gridToggle">Izgarayı aç/kapat</button>`;
   $('bgColor').oninput=e=>scene.background.set(e.target.value);$('duration').oninput=e=>{project.duration=+e.target.value;drawRuler()};$('gridToggle').onclick=()=>grid.visible=!grid.visible;
  }
  panel.style.display='block';
@@ -432,7 +569,7 @@ function stopPhysics(){if(physicsTimer)clearInterval(physicsTimer);physicsTimer=
 
 
 function objectForTrack(k){
- return scene.children.find(o=>o!==floor&&((k.objectId&&o.userData.id===k.objectId)||(!k.objectId&&o.name===k.name)));
+ let found=null;scene.traverse(o=>{if(!found&&o!==floor&&((k.objectId&&o.userData.id===k.objectId)||(!k.objectId&&o.name===k.name)))found=o});return found;
 }
 function timelineWidth(){
  return Math.max($('trackArea').clientWidth-114,project.duration*90);
@@ -445,34 +582,49 @@ function drawRuler(){
   const s=document.createElement('span');s.textContent=i+'s';s.style.left=(114+i*width/project.duration)+'px';ruler.append(s);
  }
 }
+function syncSelectedKeyDelete(){
+ const btn=$('removeSelectedKeyBtn');if(!btn)return;
+ const owner=selected?animationTarget():null;const has=selectedKeyTime!==null&&(selectedKeyKind==='camera'?cameraKeyframes.some(k=>Math.abs(k.time-selectedKeyTime)<.04):!!owner&&keyframes.some(k=>(k.objectId===owner.userData.id||(!k.objectId&&k.name===owner.name))&&Math.abs(k.time-selectedKeyTime)<.04));
+ btn.hidden=!has;
+}
+$('removeSelectedKeyBtn').onclick=()=>{if(selectedKeyTime===null)return;deleteKeyAtCurrentTime()};
 function drawTracks(){
  const root=$('tracks');root.innerHTML='';
- const names=trackNames.length?trackNames:['Kamera'];
- names.forEach(name=>{
-  const row=document.createElement('div');row.className='track';row.style.width=(114+timelineWidth())+'px';
-  const label=document.createElement('div');label.className='trackName';label.textContent=name;row.append(label);
+ const roots=projectObjects(),targets=[],seen=new Set();
+ roots.forEach(model=>{model.userData.id=model.userData.id||uuid();targets.push(model);model.traverse(n=>{if(n!==model&&n.userData?.isRigBone){n.userData.id=n.userData.id||uuid();targets.push(n)}})});
+ targets.forEach(model=>{
+  const id=model.userData.id;if(!id||seen.has(id))return;seen.add(id);
+  const frames=keyframes.filter(k=>k.objectId===id||(!k.objectId&&k.name===model.name));
+  const isRoot=roots.includes(model);if(!frames.length&&(!isRoot||!trackNames.includes(model.name)))return;
+  const row=document.createElement('div');row.className='track';row.dataset.trackId=id;row.style.width=(114+timelineWidth())+'px';
+  const label=document.createElement('div');label.className='trackName';label.textContent=model.userData.isRigBone?'　↳ '+(model.name||'Kemik'):(model.name||'Model');label.title=(model.name||'Model')+' animasyonu';row.append(label);
   const line=document.createElement('div');line.className='trackLine';row.append(line);
-  keyframes.filter(k=>k.name===name).forEach(k=>{
-   const dot=document.createElement('i');dot.className='key'+(selectedKeyTime!==null&&Math.abs(k.time-selectedKeyTime)<.015?' active':'');
-   dot.style.left=(114+Math.max(0,k.time/project.duration)*timelineWidth())+'px';
-   dot.title=k.time.toFixed(2)+' sn • dokunarak seç';
-   dot.addEventListener('pointerdown',e=>{e.stopPropagation();selectedKeyTime=k.time;currentTime=k.time;const target=objectForTrack(k);if(target&&target!==selected)select(target);applyAnimation(currentTime);drawTracks();updatePlayhead();setStatus('Kare seçildi. Modeli sürükleyerek bu karenin konumunu değiştir.');});
+  frames.forEach(k=>{
+   const dot=document.createElement('i');dot.className='key'+(selectedKeyTime!==null&&selected===model&&selectedKeyKind==='object'&&Math.abs(k.time-selectedKeyTime)<.015?' active':'');
+   dot.style.left=(114+Math.max(0,k.time/project.duration)*timelineWidth())+'px';dot.title=(model.name||'Model')+' • '+k.time.toFixed(2)+' sn';
+   dot.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(selected!==model)select(model);selectedKeyKind='object';selectedKeyTime=k.time;currentTime=k.time;applyAnimation(currentTime);drawTracks();updatePlayhead();syncSelectedKeyDelete();setStatus((model.name||'Model')+' animasyon karesi seçildi.')});
    row.append(dot);
-  });
-  root.append(row);
+  });root.append(row);
  });
- drawRuler();updatePlayhead();
+ if(cameraKeyframes.length){
+  const row=document.createElement('div');row.className='track cameraTrack';row.dataset.trackId='__camera';row.style.width=(114+timelineWidth())+'px';
+  const label=document.createElement('div');label.className='trackName';label.textContent='Kamera';row.append(label);
+  const line=document.createElement('div');line.className='trackLine';row.append(line);
+  cameraKeyframes.forEach(k=>{const dot=document.createElement('i');dot.className='key cameraKey'+(selectedKeyKind==='camera'&&selectedKeyTime!==null&&Math.abs(k.time-selectedKeyTime)<.015?' active':'');dot.style.left=(114+Math.max(0,k.time/project.duration)*timelineWidth())+'px';dot.title='Kamera • '+k.time.toFixed(2)+' sn';dot.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();selectedKeyKind='camera';selectedKeyTime=k.time;currentTime=k.time;applyAnimation(currentTime);updatePlayhead();drawTracks();syncSelectedKeyDelete();setStatus('Kamera karesi seçildi.')});row.append(dot)});
+  root.append(row);
+ }
+ drawRuler();updatePlayhead();syncSelectedKeyDelete();
 }
 function updatePlayhead(){
  const w=timelineWidth();
  $('playhead').style.left=(114+currentTime/project.duration*w)+'px';
- $('timeLabel').textContent=currentTime.toFixed(2)+' sn';
+ $('timeLabel').textContent=currentTime.toFixed(2)+' sn';if(typeof updatePlaybackUI==='function')updatePlaybackUI();
 }
 function setTimeFromPointer(e){
  const r=$('trackArea').getBoundingClientRect(),w=timelineWidth();
  const x=e.clientX-r.left+$('trackArea').scrollLeft-114;
  currentTime=Math.max(0,Math.min(project.duration,x/w*project.duration));
- selectedKeyTime=null;applyAnimation(currentTime);updatePlayhead();
+ selectedKeyTime=null;selectedKeyKind='object';applyAnimation(currentTime);syncAudioTime(currentTime,false);updatePlayhead();syncSelectedKeyDelete();
 }
 $('trackArea').addEventListener('pointerdown',e=>{
  if(e.target.closest('.key')||e.target===$('playhead'))return;
@@ -486,45 +638,50 @@ $('playhead').addEventListener('pointermove',e=>{if(draggingPlayhead)setTimeFrom
 $('playhead').addEventListener('pointerup',()=>draggingPlayhead=false);
 $('playhead').addEventListener('pointercancel',()=>draggingPlayhead=false);
 function addCurrentKeyframe(){
- if(!selected||selected===floor){setStatus('Önce animasyon yapacağın modeli seç.');return}
- pushHistory();const id=selected.userData.id||(selected.userData.id=uuid());
- const frame={objectId:id,name:selected.name,time:currentTime,position:selected.position.toArray(),rotation:selected.rotation.toArray(),scale:selected.scale.toArray()};
- const existing=keyframes.findIndex(k=>(k.objectId===id||(!k.objectId&&k.name===selected.name))&&Math.abs(k.time-currentTime)<0.015);
+ if(!selected||selected===floor){setStatus('Önce animasyon yapacağın modeli veya kemiği seç.');return}
+ pushHistory();const target=animationTarget(),id=target.userData.id;
+ const frame={objectId:id,name:target.name,time:currentTime,position:target.position.toArray(),rotation:target.rotation.toArray(),scale:target.scale.toArray()};
+ const existing=keyframes.findIndex(k=>(k.objectId===id||(!k.objectId&&k.name===target.name))&&Math.abs(k.time-currentTime)<.015);
  if(existing>=0)keyframes[existing]=frame;else keyframes.push(frame);
- keyframes.sort((a,b)=>a.time-b.time);if(!trackNames.includes(selected.name))trackNames.push(selected.name);
- selectedKeyTime=currentTime;lastAddedKey={objectId:id,time:currentTime};
- drawTracks();saveProject(false);setStatus('Kare '+currentTime.toFixed(2)+' sn konumuna kaydedildi');
+ keyframes.sort((a,b)=>a.time-b.time);if(!trackNames.includes(target.name))trackNames.push(target.name);
+ project.duration=Math.max(project.duration,currentTime+.25);selectedKeyKind='object';selectedKeyTime=currentTime;lastAddedKey={objectId:id,time:currentTime};
+ drawTracks();syncSelectedKeyDelete();saveProject(false);setStatus((target.userData.isRigBone?'Kemik ':'')+'karesi '+currentTime.toFixed(2)+' sn konumuna kaydedildi');
 }
 function deleteKeyAtCurrentTime(){
+ if(selectedKeyKind==='camera'){
+  const idx=cameraKeyframes.findIndex(k=>Math.abs(k.time-(selectedKeyTime??currentTime))<.04);
+  if(idx<0){setStatus('Bu saniyede silinecek kamera karesi yok.');return}
+  pushHistory();cameraKeyframes.splice(idx,1);selectedKeyTime=null;selectedKeyKind='object';drawTracks();saveProject(false);setStatus('Kamera karesi silindi');return;
+ }
  if(!selected){setStatus('Önce animasyon izini seçen nesneyi seç.');return}
- const id=selected.userData.id;
- let idx=keyframes.findIndex(k=>(k.objectId===id||(!k.objectId&&k.name===selected.name))&&Math.abs(k.time-(selectedKeyTime??currentTime))<.04);
+ const target=animationTarget(),id=target.userData.id;
+ const idx=keyframes.findIndex(k=>(k.objectId===id||(!k.objectId&&k.name===target.name))&&Math.abs(k.time-(selectedKeyTime??currentTime))<.04);
  if(idx<0){setStatus('Bu saniyede silinecek kare yok.');return}
- pushHistory();keyframes.splice(idx,1);selectedKeyTime=null;drawTracks();saveProject(false);setStatus('Animasyon karesi silindi');
+ pushHistory();keyframes.splice(idx,1);selectedKeyTime=null;selectedKeyKind='object';drawTracks();saveProject(false);setStatus('Animasyon karesi silindi');
 }
 $('keyBtn').onclick=addCurrentKeyframe;
 $('copyKeyBtn').onclick=()=>{
  if(!selected){setStatus('Önce nesne seç.');return}
- const id=selected.userData.id;
- const frame=keyframes.find(k=>(k.objectId===id||(!k.objectId&&k.name===selected.name))&&Math.abs(k.time-(selectedKeyTime??currentTime))<.04);
+ const target=animationTarget(),id=target.userData.id;
+ const frame=keyframes.find(k=>(k.objectId===id||(!k.objectId&&k.name===target.name))&&Math.abs(k.time-(selectedKeyTime??currentTime))<.04);
  if(!frame){setStatus('Kopyalanacak kare bulunamadı.');return}
  copiedKeyframe=JSON.parse(JSON.stringify(frame));setStatus('Kare kopyalandı');
 };
 $('pasteKeyBtn').onclick=()=>{
  if(!copiedKeyframe){setStatus('Önce bir kareyi kopyala.');return}
  if(!selected){setStatus('Yapıştırmak için hedef nesneyi seç.');return}
- pushHistory();const id=selected.userData.id||(selected.userData.id=uuid());
- const frame={...JSON.parse(JSON.stringify(copiedKeyframe)),objectId:id,name:selected.name,time:currentTime};
+ pushHistory();const owner=animationTarget(),id=owner.userData.id;
+ const frame={...JSON.parse(JSON.stringify(copiedKeyframe)),objectId:id,name:owner.name,time:currentTime};
  const i=keyframes.findIndex(k=>k.objectId===id&&Math.abs(k.time-currentTime)<.015);
  if(i>=0)keyframes[i]=frame;else keyframes.push(frame);
- keyframes.sort((a,b)=>a.time-b.time);selectedKeyTime=currentTime;drawTracks();saveProject(false);setStatus('Kare '+currentTime.toFixed(2)+' sn konumuna yapıştırıldı');
+ keyframes.sort((a,b)=>a.time-b.time);selectedKeyKind='object';selectedKeyTime=currentTime;drawTracks();saveProject(false);setStatus('Kare '+currentTime.toFixed(2)+' sn konumuna yapıştırıldı');
 };
 $('cameraKeyBtn').onclick=()=>{
  pushHistory();cameraKeyframes.push({time:currentTime,position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),target:controls.target.toArray()});
- cameraKeyframes.sort((a,b)=>a.time-b.time);project.duration=Math.max(project.duration,currentTime);drawTracks();saveProject(false);setStatus('Kamera karesi kaydedildi');
+ cameraKeyframes.sort((a,b)=>a.time-b.time);selectedKeyKind='camera';selectedKeyTime=currentTime;project.duration=Math.max(project.duration,currentTime);drawTracks();saveProject(false);setStatus('Kamera karesi kaydedildi');
 };
 
-$('deleteKeyBtn').onclick=deleteKeyAtCurrentTime;
+
 $('undoKeyBtn').onclick=()=>{
  if(!lastAddedKey){setStatus('Geri alınacak yeni kare yok.');return}
  const i=keyframes.findIndex(k=>k.objectId===lastAddedKey.objectId&&Math.abs(k.time-lastAddedKey.time)<.015);
@@ -532,25 +689,22 @@ $('undoKeyBtn').onclick=()=>{
  lastAddedKey=null;selectedKeyTime=null;drawTracks();saveProject(false);setStatus('Son eklenen kare geri alındı');
 };
 $('autoKeyBtn').onclick=()=>{autoKey=!autoKey;$('autoKeyBtn').textContent=autoKey?'Oto: Açık':'Oto: Kapalı';$('autoKeyBtn').classList.toggle('active',autoKey);setStatus(autoKey?'Otomatik kare açık: modeli taşıdığında kare kaydedilir':'Otomatik kare kapalı')};
-$('addTrack').onclick=()=>{const n=selected?.name||'Kamera';if(!trackNames.includes(n))trackNames.push(n);drawTracks()};
+
 $('extendTime').onclick=()=>{
  const v=prompt('Animasyona kaç saniye eklensin?','5');if(v===null)return;
  const n=Number(v);if(!Number.isFinite(n)||n<=0||n>3600){alert('1 ile 3600 arasında bir sayı gir.');return}
  project.duration=Math.min(3600,project.duration+n);drawTracks();saveProject(false);setStatus(n+' saniye eklendi');
 };
 function saveTransformToKeyframe(){
- if(!selected||selected===floor)return false;
- const id=selected.userData.id||(selected.userData.id=uuid());
- // A selected diamond edits that exact key. Otherwise Auto Key records at the playhead.
+ if(!selected||selected===floor||selectedKeyKind==='camera')return false;
+ const target=animationTarget(),id=target.userData.id;
  if(selectedKeyTime===null&&!autoKey)return false;
  const time=selectedKeyTime!==null?selectedKeyTime:currentTime;
- const frame={objectId:id,name:selected.name,time,position:selected.position.toArray(),rotation:selected.rotation.toArray(),scale:selected.scale.toArray()};
- const i=keyframes.findIndex(k=>(k.objectId===id||(!k.objectId&&k.name===selected.name))&&Math.abs(k.time-time)<.015);
+ const frame={objectId:id,name:target.name,time,position:target.position.toArray(),rotation:target.rotation.toArray(),scale:target.scale.toArray()};
+ const i=keyframes.findIndex(k=>(k.objectId===id||(!k.objectId&&k.name===target.name))&&Math.abs(k.time-time)<.015);
  if(i>=0)keyframes[i]=frame;else keyframes.push(frame);
- keyframes.sort((a,b)=>a.time-b.time);
- if(!trackNames.includes(selected.name))trackNames.push(selected.name);
- lastAddedKey={objectId:id,time};selectedKeyTime=time;currentTime=time;
- return true;
+ keyframes.sort((a,b)=>a.time-b.time);if(!trackNames.includes(target.name))trackNames.push(target.name);
+ lastAddedKey={objectId:id,time};selectedKeyKind='object';selectedKeyTime=time;currentTime=time;return true;
 }
 transform.addEventListener('objectChange',()=>{
  if(saveTransformToKeyframe())setStatus('Seçili kare güncelleniyor…');
@@ -564,11 +718,13 @@ transform.addEventListener('mouseUp',()=>{
 function tick(now){
  if(!playing)return;
  const dt=Math.min((now-lastTime)/1000,.08);lastTime=now;currentTime+=dt;
- if(currentTime>project.duration){if(loop)currentTime=0;else{currentTime=project.duration;playing=false;$('playBtn').textContent='▶'}}
- applyAnimation(currentTime);updatePlayhead();
- if(playing)raf=requestAnimationFrame(tick);syncPlayDock();
+ if(currentTime>project.duration){if(loop)currentTime=0;else{currentTime=project.duration;setPlaybackState(false)}}
+ applyAnimation(currentTime);updatePlayhead();syncAudioTime(currentTime,playing);
+ if(playing)raf=requestAnimationFrame(tick);updatePlaybackUI();
 }
+function syncMixersToTimeline(t=currentTime){mixers.forEach(m=>{try{m.setTime(Math.max(0,t))}catch(e){console.warn('AnimationMixer senkronizasyonu:',e)}})}
 function applyAnimation(t){
+ syncMixersToTimeline(t);
  const grouped=new Map();
  keyframes.forEach(k=>{
   const key=k.objectId||k.name;if(!grouped.has(key))grouped.set(key,[]);grouped.get(key).push(k);
@@ -587,7 +743,13 @@ function applyAnimation(t){
   }
   const p=a===b?0:THREE.MathUtils.clamp((t-a.time)/(b.time-a.time),0,1);
   obj.position.fromArray(a.position).lerp(new THREE.Vector3(...b.position),p);
-  obj.rotation.set(...a.rotation.map((v,i)=>THREE.MathUtils.lerp(v,b.rotation[i],p)));
+  // Euler.toArray() ayrıca 'XYZ' sıralama metnini içerir; bunu sayısal
+  // interpolasyona sokmak NaN üretip animasyon dönüşünü bozuyordu.
+  const order=(a.rotation&&typeof a.rotation[3]==='string')?a.rotation[3]:(obj.rotation.order||'XYZ');
+  const rotA=new THREE.Euler(Number(a.rotation?.[0])||0,Number(a.rotation?.[1])||0,Number(a.rotation?.[2])||0,order);
+  const rotB=new THREE.Euler(Number(b.rotation?.[0])||0,Number(b.rotation?.[1])||0,Number(b.rotation?.[2])||0,(b.rotation&&typeof b.rotation[3]==='string')?b.rotation[3]:order);
+  const qa=new THREE.Quaternion().setFromEuler(rotA),qb=new THREE.Quaternion().setFromEuler(rotB);
+  obj.quaternion.copy(qa).slerp(qb,p);
   obj.scale.fromArray(a.scale).lerp(new THREE.Vector3(...b.scale),p);
  });
  if(cameraKeyframes.length){
@@ -599,29 +761,76 @@ function applyAnimation(t){
   controls.target.fromArray(a.target).lerp(new THREE.Vector3(...b.target),p);controls.update();
  }
 }
-$('playBtn').onclick=()=>{
- playing=!playing;
- if(playing){
-  if(currentTime>=project.duration)currentTime=0;
-  applyAnimation(currentTime);lastTime=performance.now();$('playBtn').textContent='Ⅱ';raf=requestAnimationFrame(tick);
- }else{$('playBtn').textContent='▶';cancelAnimationFrame(raf)}syncPlayDock();
-};
-$('playDock').onclick=()=>$('playBtn').click();
-const syncPlayDock=()=>{$('playDock').textContent=playing?'Ⅱ':'▶'};
+function updatePlaybackUI(){
+ const label=playing?'Ⅱ DURAKLAT':'▶ OYNAT',btn=$('playBtn');
+ if(btn){btn.textContent=label;btn.setAttribute('aria-label',playing?'Animasyonu duraklat':'Animasyonu oynat');btn.title=playing?'Animasyonu duraklat':'Animasyonu oynat'}
+ if($('v17Play')){$('v17Play').textContent=playing?'Ⅱ':'▶';$('v17Play').setAttribute('aria-label',playing?'Duraklat':'Oynat')}
+ if($('playDock'))$('playDock').textContent=playing?'Ⅱ':'▶';
+ if($('v17Clock')){const t=Math.max(0,currentTime);$('v17Clock').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')}
+}
+function setPlaybackState(value){playing=!!value;if(!playing)cancelAnimationFrame(raf);updatePlaybackUI();syncAudioTime(currentTime,playing)}
+function togglePlay(){
+ if(!playing){
+  const ids=[...new Set(keyframes.map(k=>k.objectId||k.name))],modelHasMotion=ids.some(id=>keyframes.filter(k=>(k.objectId||k.name)===id).length>=2);
+  if(!modelHasMotion&&cameraKeyframes.length<2&&!mixers.length){setStatus('Oynatmak için aynı izde en az iki ◆ kare veya içe aktarılmış animasyon ekle.');return}
+  if(currentTime>=project.duration)currentTime=0;projectObjects().forEach(o=>{const mx=o.userData?.mixer,clips=o.userData?.clips||[];if(mx&&clips.length&&!clips.some(c=>mx.existingAction(c)?.isRunning()))mx.clipAction(clips[0]).reset().play()});applyAnimation(currentTime);lastTime=performance.now();setPlaybackState(true);raf=requestAnimationFrame(tick);
+ }else setPlaybackState(false);
+}
+$('playBtn').onclick=togglePlay;$('playDock').onclick=togglePlay;
 $('loopBtn').onclick=()=>{loop=!loop;$('loopBtn').classList.toggle('active',loop)};
-function projectSnapshot(){const data=[];scene.children.forEach(o=>{if(!o.isMesh||o===floor||o.userData.isEditorHelper)return;data.push({id:o.userData.id||(o.userData.id=uuid()),name:o.name,geometry:o.geometry.type,position:o.position.toArray(),rotation:o.rotation.toArray(),scale:o.scale.toArray(),color:'#'+o.material.color.getHexString(),roughness:o.material.roughness,metalness:o.material.metalness,opacity:o.material.opacity,physics:!!o.userData.physics})});return {project:{...project},objects:data,keyframes,trackNames,cameraKeyframes,camera:{position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),target:controls.target.toArray()},duration:project.duration}}
-function saveProject(show=true){if(!project.id)return;const snap=projectSnapshot();localStorage.setItem('mausetr_project_'+project.id,JSON.stringify(snap));let list=JSON.parse(localStorage.getItem('mausetr_projects')||'[]');const item={id:project.id,name:project.name,updated:Date.now()};list=list.filter(x=>x.id!==project.id);list.unshift(item);localStorage.setItem('mausetr_projects',JSON.stringify(list));$('saveState').textContent='Kaydedildi';if(show)setStatus('Proje kaydedildi')}
+function isProjectObject(o){return o&&o!==floor&&o!==grid&&o!==transform.getHelper()&&!o.userData.isEditorHelper&&!o.isLight&&!o.isCamera&&!(o===sun||o===sunHandle);}
+function projectObjects(){return scene.children.filter(isProjectObject)}
+function clearProjectObjects(){
+ transform.detach();removeSkeletonHelper();selected=null;selectedLight=null;
+ projectObjects().forEach(o=>scene.remove(o));
+ mixers.splice(0,mixers.length);
+}
+function projectSnapshot(){
+ const data=projectObjects().map(o=>{
+  o.userData.id=o.userData.id||uuid();o.traverse(n=>{if(n.userData?.isRigBone)n.userData.id=n.userData.id||uuid()});
+  const runtimeClips=o.userData.clips||[];const runtimeMixer=o.userData.mixer,runtimeSkeletonHelper=o.userData.skeletonHelper;
+  delete o.userData.clips;delete o.userData.mixer;delete o.userData.skeletonHelper;
+  let object;try{object=o.toJSON()}finally{if(runtimeClips.length)o.userData.clips=runtimeClips;if(runtimeMixer)o.userData.mixer=runtimeMixer;if(runtimeSkeletonHelper)o.userData.skeletonHelper=runtimeSkeletonHelper}
+  let clips=[];try{clips=runtimeClips.map(c=>THREE.AnimationClip.toJSON(c))}catch(e){console.warn('Animasyon klipleri kayda eklenemedi:',e)}
+  return {id:o.userData.id,name:o.name,object,clips};
+ });
+ const liveObjects=projectObjects();const liveIds=new Set();liveObjects.forEach(o=>o.traverse(n=>{if(n.userData?.id)liveIds.add(n.userData.id)}));const liveNames=new Set(liveObjects.map(o=>o.name));
+ const cleanFrames=keyframes.filter(k=>(k.objectId&&liveIds.has(k.objectId))||(!k.objectId&&liveNames.has(k.name)));
+ const cleanTracks=trackNames.filter(n=>liveNames.has(n));
+ return {project:{...project},objects:data,keyframes:cleanFrames,trackNames:cleanTracks,cameraKeyframes,camera:{position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),target:controls.target.toArray()},duration:project.duration}
+}
+function saveProject(show=true){
+ if(!project.id)return false;
+ try{const payload=JSON.stringify(projectSnapshot()),list=JSON.parse(localStorage.getItem('mausetr_projects')||'[]'),item={id:project.id,name:project.name,updated:Date.now()},next=[item,...list.filter(x=>x.id!==project.id)];
+  localStorage.setItem('mausetr_project_'+project.id,payload);localStorage.setItem('mausetr_projects',JSON.stringify(next));
+  $('saveState').textContent='Kaydedildi';if(show)setStatus('Proje kaydedildi');return true;
+ }catch(err){console.error('Proje kaydedilemedi:',err);$('saveState').textContent='Kaydedilemedi';const msg=err?.name==='QuotaExceededError'?'Tarayıcı depolama alanı dolu. Büyük model/doku nedeniyle proje kaydedilemedi; önceki kayıt korunuyor.':'Proje kaydedilemedi. Depolama iznini ve boş alanı kontrol et.';setStatus(msg);if(show)alert(msg);else fullscreenNotice(msg);return false}
+}
 $('saveBtn').onclick=()=>saveProject(true);
-function loadSnapshot(snap){scene.children.filter(o=>o.isMesh&&o!==floor).forEach(o=>scene.remove(o));keyframes=snap.keyframes||[];trackNames=snap.trackNames||[];cameraKeyframes=snap.cameraKeyframes||[];project={...snap.project};project.duration=snap.duration||10;$('projectTitle').textContent=project.name;(snap.objects||[]).forEach(d=>{let o;if(d.geometry==='SphereGeometry')o=new THREE.Mesh(new THREE.SphereGeometry(.7,32,24),new THREE.MeshStandardMaterial());else if(d.geometry==='CylinderGeometry')o=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,1.3,32),new THREE.MeshStandardMaterial());else if(d.geometry==='ConeGeometry')o=new THREE.Mesh(new THREE.ConeGeometry(.7,1.4,32),new THREE.MeshStandardMaterial());else if(d.geometry==='TorusGeometry')o=new THREE.Mesh(new THREE.TorusGeometry(.65,.22,16,48),new THREE.MeshStandardMaterial());else o=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.2,1.2),new THREE.MeshStandardMaterial());o.name=d.name;o.userData.id=d.id||uuid();o.position.fromArray(d.position);o.rotation.fromArray(d.rotation);o.scale.fromArray(d.scale);o.material.color.set(d.color||'#8db8e8');o.material.roughness=d.roughness??.6;o.material.metalness=d.metalness??0;o.material.opacity=d.opacity??1;o.material.transparent=o.material.opacity<1;o.castShadow=true;o.userData.physics=d.physics;scene.add(o)});if(snap.camera){camera.position.fromArray(snap.camera.position||[7,6,9]);camera.quaternion.fromArray(snap.camera.quaternion||[0,0,0,1]);controls.target.fromArray(snap.camera.target||[0,0,0]);controls.update()}select(null);drawTracks();refreshObjectList()}
-function openProject(id){const raw=localStorage.getItem('mausetr_project_'+id);if(!raw)return;loadSnapshot(JSON.parse(raw));home.style.display='none';editor.style.display='grid';resize()}
+function loadSnapshot(snap){
+ clearProjectObjects();selectedKeyTime=null;selectedKeyKind='object';keyframes=snap.keyframes||[];trackNames=snap.trackNames||[];cameraKeyframes=snap.cameraKeyframes||[];project={...snap.project};project.duration=snap.duration||project.duration||10;$('projectTitle').textContent=project.name;
+ (snap.objects||[]).forEach(d=>{
+  let o=null;
+  try{if(d.object)o=new THREE.ObjectLoader().parse(d.object)}catch(err){console.warn('Nesne geri yüklenemedi:',d.name,err)}
+  // Backward compatibility for older V14 primitive-only project files.
+  if(!o){if(d.geometry==='SphereGeometry')o=new THREE.Mesh(new THREE.SphereGeometry(.7,32,24),new THREE.MeshStandardMaterial());else if(d.geometry==='CylinderGeometry')o=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,1.3,32),new THREE.MeshStandardMaterial());else if(d.geometry==='ConeGeometry')o=new THREE.Mesh(new THREE.ConeGeometry(.7,1.4,32),new THREE.MeshStandardMaterial());else if(d.geometry==='TorusGeometry')o=new THREE.Mesh(new THREE.TorusGeometry(.65,.22,16,48),new THREE.MeshStandardMaterial());else o=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.2,1.2),new THREE.MeshStandardMaterial());if(d.position)o.position.fromArray(d.position);if(d.rotation)o.rotation.fromArray(d.rotation);if(d.scale)o.scale.fromArray(d.scale);if(d.color)o.material.color.set(d.color);o.material.roughness=d.roughness??.6;o.material.metalness=d.metalness??0;o.material.opacity=d.opacity??1;o.material.transparent=o.material.opacity<1;o.userData.physics=d.physics}
+  o.name=d.name||o.name||'Nesne';o.userData.id=d.id||o.userData.id||uuid();o.traverse(n=>{if(n.isBone){n.userData=n.userData||{};n.userData.id=n.userData.id||uuid();n.userData.isRigBone=true}if(n.isMesh){n.castShadow=false;n.receiveShadow=false}});
+  const clipData=d.clips||o.userData.clips||[];if(clipData.length){try{o.userData.clips=clipData.map(c=>c instanceof THREE.AnimationClip?c:THREE.AnimationClip.parse(c));o.userData.mixer=new THREE.AnimationMixer(o);mixers.push(o.userData.mixer)}catch(e){console.warn('Animasyon klipleri yüklenemedi:',e)}}
+  scene.add(o);
+ });
+ const liveObjects=projectObjects();const liveIds=new Set();liveObjects.forEach(o=>o.traverse(n=>{if(n.userData?.id)liveIds.add(n.userData.id)}));const liveNames=new Set(liveObjects.map(o=>o.name));keyframes=keyframes.filter(k=>(k.objectId&&liveIds.has(k.objectId))||(!k.objectId&&liveNames.has(k.name)));trackNames=[...new Set((trackNames||[]).filter(n=>liveNames.has(n)))];
+ if(snap.camera){camera.position.fromArray(snap.camera.position||[7,6,9]);camera.quaternion.fromArray(snap.camera.quaternion||[0,0,0,1]);controls.target.fromArray(snap.camera.target||[0,0,0]);controls.update()}
+ select(null);drawTracks();refreshObjectList();
+}
+function openProject(id){try{const raw=localStorage.getItem('mausetr_project_'+id);if(!raw)return;const snap=JSON.parse(raw);if(!snap||!Array.isArray(snap.objects))throw Error('Proje verisi eksik veya bozuk.');loadSnapshot(snap);home.style.display='none';editor.style.display='grid';resize()}catch(err){console.error(err);alert('Proje açılamadı: '+err.message)}}
 function renderProjects(){
- const root=$('projectGrid');const list=JSON.parse(localStorage.getItem('mausetr_projects')||'[]');root.innerHTML='';
+ const root=$('projectGrid');let list=[];try{list=JSON.parse(localStorage.getItem('mausetr_projects')||'[]');if(!Array.isArray(list))list=[]}catch(e){console.warn('Proje listesi okunamadı:',e);list=[]}root.innerHTML='';
  if(!list.length){root.innerHTML='<div class="empty">Henüz proje yok.<br>İlk projen için “Yeni proje” düğmesine dokun.</div>';return}
  list.forEach(p=>{
   const card=document.createElement('div');card.className='project';
   card.innerHTML=`<button class="projectMenu" type="button" aria-label="Proje seçenekleri" aria-expanded="false">⋯</button><div style="font-size:22px;color:#79aee9">▱</div><div class="projectName"></div><div class="projectMeta"></div><div class="projectMenuList" role="menu"><button type="button" data-action="open">↗ <span>Projeyi aç</span></button><button type="button" data-action="project-export">⇩ <span>Projeyi dışa aktar (.zip)</span></button><button type="button" data-action="animation-export">♫ <span>Animasyonları dışa aktar (.json)</span></button><div class="menuDivider"></div><button type="button" class="danger" data-action="delete">⌫ <span>Projeyi sil</span></button></div>`;
   card.querySelector('.projectName').textContent=p.name||'Adsız proje';
-  const snap=JSON.parse(localStorage.getItem('mausetr_project_'+p.id)||'null');
+  let snap=null;try{snap=JSON.parse(localStorage.getItem('mausetr_project_'+p.id)||'null')}catch(e){console.warn('Bozuk proje kaydı:',p.id,e)}
   card.querySelector('.projectMeta').textContent='Son düzenleme: '+new Date(p.updated||Date.now()).toLocaleString()+' · '+(snap?.keyframes?.length||0)+' keyframe';
   const menuButton=card.querySelector('.projectMenu'),menu=card.querySelector('.projectMenuList');
   card.addEventListener('click',()=>openProject(p.id));
@@ -651,7 +860,7 @@ document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undoAction()}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redoAction()}
 });
-function startNew(){project={id:uuid(),name:'Yeni proje',created:Date.now(),duration:10};keyframes=[];trackNames=[];cameraKeyframes=[];historyStack=[];redoStack=[];syncHistoryButtons();scene.children.filter(o=>o.isMesh&&o!==floor).forEach(o=>scene.remove(o));home.style.display='none';editor.style.display='grid';$('projectTitle').textContent=project.name;select(null);activePanel='quick';refreshPanel();drawTracks();resize();saveProject(false)}
+function startNew(){setPlaybackState(false);clearProjectObjects();selectedKeyTime=null;selectedKeyKind='object';project={id:uuid(),name:'Yeni proje',created:Date.now(),duration:10};keyframes=[];trackNames=[];cameraKeyframes=[];historyStack=[];redoStack=[];currentTime=0;playing=false;syncHistoryButtons();home.style.display='none';editor.style.display='grid';$('projectTitle').textContent=project.name;select(null);activePanel='quick';refreshPanel();drawTracks();resize();saveProject(false)}
 $('newProject').onclick=startNew;$('backHome').onclick=()=>{saveProject(false);stopPhysics();editor.style.display='none';home.style.display='flex';renderProjects()};
 
 
@@ -663,19 +872,20 @@ async function exportAnimationVideo(){
  if(!mime){setStatus('Desteklenen video formatı bulunamadı.');return}
  const chunks=[];let recorder;
  try{recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined)}catch(e){setStatus('Video kaydı başlatılamadı.');return}
- const oldTime=currentTime,wasPlaying=playing;playing=false;cancelAnimationFrame(raf);$('playBtn').textContent='▶';
+ const oldTime=currentTime,wasPlaying=playing;setPlaybackState(false);projectAudio.pause();
+ if(projectAudio.src&&projectAudio.captureStream){try{projectAudio.currentTime=0;projectAudio.captureStream().getAudioTracks().forEach(t=>stream.addTrack(t));projectAudio.play().catch(()=>{})}catch(e){console.warn('Ses video akışına eklenemedi:',e)}}
  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
- recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType||mime});const ext=(recorder.mimeType||mime).includes('mp4')?'mp4':'webm';downloadBlob(blob,(project.name||'animasyon')+'.'+ext);stream.getTracks().forEach(t=>t.stop());currentTime=oldTime;applyAnimation(currentTime);updatePlayhead();setStatus('Video dışa aktarıldı: '+ext.toUpperCase())};
+ recorder.onstop=()=>{projectAudio.pause();const blob=new Blob(chunks,{type:recorder.mimeType||mime});const ext=(recorder.mimeType||mime).includes('mp4')?'mp4':'webm';downloadBlob(blob,(project.name||'animasyon')+'.'+ext);stream.getTracks().forEach(t=>t.stop());currentTime=oldTime;applyAnimation(currentTime);updatePlayhead();setPlaybackState(wasPlaying);if(wasPlaying){lastTime=performance.now();raf=requestAnimationFrame(tick)}setStatus('Video dışa aktarıldı: '+ext.toUpperCase())};
  recorder.start();
  const start=performance.now(),duration=Math.max(1,project.duration)*1000;
  const step=now=>{const t=Math.min((now-start)/1000,project.duration);currentTime=t;applyAnimation(t);updatePlayhead();if(now-start>=duration){recorder.stop();return}requestAnimationFrame(step)};
  requestAnimationFrame(step);setStatus('Animasyon video olarak kaydediliyor…');
 }
 $('videoExportBtn').onclick=exportAnimationVideo;
-async function exportProjectById(id){const snap=JSON.parse(localStorage.getItem('mausetr_project_'+id)||'null');if(!snap)return;const zip=new JSZip();zip.file('project.json',JSON.stringify(snap,null,2));zip.file('README.txt','MauseTr 3D Studio proje paketi. project.json dosyası proje ayarlarını ve sahne nesnelerini içerir.');const blob=await zip.generateAsync({type:'blob'});downloadBlob(blob,(snap.project.name||'proje')+'.zip')}
+async function exportProjectById(id){let snap=null;try{snap=JSON.parse(localStorage.getItem('mausetr_project_'+id)||'null')}catch(e){alert('Proje kaydı bozuk olduğu için dışa aktarılamadı.');return}if(!snap)return;const zip=new JSZip();zip.file('project.json',JSON.stringify(snap,null,2));zip.file('README.txt','MauseTr 3D Studio proje paketi. project.json dosyası proje ayarlarını ve sahne nesnelerini içerir.');const blob=await zip.generateAsync({type:'blob'});downloadBlob(blob,(snap.project.name||'proje')+'.zip')}
 async function exportProject(){saveProject(false);await exportProjectById(project.id)}
 function exportAnimationsById(id){
- const snap=JSON.parse(localStorage.getItem('mausetr_project_'+id)||'null');
+ let snap=null;try{snap=JSON.parse(localStorage.getItem('mausetr_project_'+id)||'null')}catch(e){fullscreenNotice('Proje kaydı bozuk olduğu için animasyonlar açılamadı.');return}
  if(!snap){fullscreenNotice('Proje kaydı bulunamadı.');return}
  const frames=Array.isArray(snap.keyframes)?snap.keyframes:[];
  if(!frames.length){fullscreenNotice('Bu projede dışa aktarılacak animasyon karesi yok.');return}
@@ -688,34 +898,178 @@ function exportAnimationsById(id){
 $('exportBtn').onclick=exportProject;
 function downloadBlob(blob,name){const a=document.createElement('a');const url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
 $('importBtn').onclick=()=>fileInput.click();$('homeOpen').onclick=()=>fileInput.click();
-fileInput.onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.name.toLowerCase().endsWith('.zip')){await importZip(f)}else if(/\.(glb|gltf)$/i.test(f.name)){await loadGLB(URL.createObjectURL(f),f.name)}else throw Error('GLB, GLTF veya ZIP dosyası seçebilirsin.')}catch(err){alert('Dosya açılamadı: '+err.message)}fileInput.value=''};
 
-function attachLoadedModel(gltf,name){
- const obj=gltf.scene||gltf.scenes?.[0];if(!obj)throw Error('Dosyada 3D sahnesi bulunamadı.');
- obj.name=name||'GLB Model';obj.userData.id=obj.userData.id||uuid();obj.position.set(0,0,0);
- obj.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;n.userData.id=n.userData.id||uuid()}});
- obj.userData.clips=gltf.animations||[];obj.userData.clipNames=obj.userData.clips.map((c,i)=>c.name||('Animasyon '+(i+1)));
- if(obj.userData.clips.length){obj.userData.mixer=new THREE.AnimationMixer(obj);mixers.push(obj.userData.mixer)}
- scene.add(obj);select(obj);addTrackFor(obj);refreshObjectList();
- if(home.style.display!=='none'){project={id:uuid(),name:(name||'Model').replace(/\.(glb|gltf)$/i,''),created:Date.now(),duration:10};home.style.display='none';editor.style.display='grid';$('projectTitle').textContent=project.name;resize()}
- saveProject(false);setStatus(obj.userData.clips.length?'Model ve rig animasyonları yüklendi':'Model yüklendi');return obj;
+fileInput.onchange=async e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ try{
+  const ext=f.name.toLowerCase().split('.').pop();
+  setStatus('Dosya hazırlanıyor…');
+  if(ext==='zip') await importZip(f);
+  else if(['glb','gltf','fbx','obj','stl'].includes(ext)) await importModelFile(f);
+  else throw Error('Bu dosya türü desteklenmiyor. GLB, GLTF, FBX, OBJ, STL veya ZIP seç.');
+ }catch(err){
+  console.error('MauseTr model import:',err);
+  alert('Dosya açılamadı: '+(err&&err.message?err.message:'Bilinmeyen hata'));
+  setStatus('Dosya içe aktarılamadı');
+ }finally{fileInput.value=''}
+};
+
+$('audioFileInput').addEventListener('change',e=>{
+ const f=e.target.files?.[0];if(!f)return;
+ if(projectAudioUrl)URL.revokeObjectURL(projectAudioUrl);
+ projectAudio.pause();projectAudioUrl=URL.createObjectURL(f);projectAudio.src=projectAudioUrl;projectAudio.currentTime=currentTime;projectAudio.load();
+ setStatus('Ses eklendi: '+f.name);if(activePanel==='audio')refreshPanel();e.target.value='';
+});
+function syncAudioTime(t,shouldPlay=false){
+ if(!projectAudio.src)return;
+ try{if(Number.isFinite(projectAudio.duration)&&Math.abs(projectAudio.currentTime-t)>.3)projectAudio.currentTime=Math.max(0,Math.min(t,projectAudio.duration||t));if(shouldPlay)projectAudio.play().catch(()=>{});else projectAudio.pause()}catch(_){}
 }
-function loadGLB(url,name){return new Promise((resolve,reject)=>{new GLTFLoader().load(url,g=>{try{resolve(attachLoadedModel(g,name))}catch(e){reject(e)}},undefined,reject)})}
-async function importZip(file){
- const zip=await JSZip.loadAsync(file),entries=Object.keys(zip.files).filter(n=>!zip.files[n].dir);
- const projectFile=entries.find(n=>n.toLowerCase().endsWith('project.json'));
- if(projectFile){const snap=JSON.parse(await zip.file(projectFile).async('text'));project=snap.project;loadSnapshot(snap);home.style.display='none';editor.style.display='grid';resize();return}
- const glbPath=entries.find(n=>n.toLowerCase().endsWith('.glb'));
- if(glbPath){const buf=await zip.file(glbPath).async('arraybuffer');const gltf=await new GLTFLoader().parseAsync(buf,'');attachLoadedModel(gltf,glbPath.split('/').pop());return}
- const gltfPath=entries.find(n=>n.toLowerCase().endsWith('.gltf'));
- if(gltfPath){
-  const manager=new THREE.LoadingManager(),urls=new Map();
-  for(const n of entries){const blob=await zip.file(n).async('blob');urls.set(n,URL.createObjectURL(blob))}
-  manager.setURLModifier(url=>{const clean=decodeURIComponent(url).replace(/^\.\//,'');const found=[...urls.keys()].find(k=>k===clean||k.endsWith('/'+clean)||clean.endsWith(k));return found?urls.get(found):url});
-  const text=await zip.file(gltfPath).async('text'),base=gltfPath.substring(0,gltfPath.lastIndexOf('/')+1);
-  const gltf=await new GLTFLoader(manager).parseAsync(text,base);attachLoadedModel(gltf,gltfPath.split('/').pop());return;
+function makeImportManager(fileMap=new Map(),baseDir=''){
+ const manager=new THREE.LoadingManager();
+ manager.setURLModifier(raw=>{
+  let decoded;
+  try{decoded=decodeURIComponent(raw)}catch(_){decoded=raw}
+  if(/^(data:|blob:|https?:)/i.test(decoded))return decoded;
+  const clean=decoded.split(/[?#]/)[0].replace(/\\/g,'/').replace(/^\.\//,'');
+  const joined=(baseDir+clean).replace(/\\/g,'/');
+  const parts=[];
+  joined.split('/').forEach(part=>{if(!part||part==='.')return;if(part==='..')parts.pop();else parts.push(part)});
+  const normalized=parts.join('/');
+  if(fileMap.has(normalized))return fileMap.get(normalized);
+  const matches=[...fileMap.keys()].filter(k=>k===clean||k.endsWith('/'+clean)||k===normalized||k.endsWith('/'+normalized));
+  if(matches.length===1)return fileMap.get(matches[0]);
+  const basename=clean.split('/').pop();
+  const byName=[...fileMap.keys()].filter(k=>k.split('/').pop()===basename);
+  if(byName.length===1)return fileMap.get(byName[0]);
+  return raw;
+ });
+ return manager;
+}
+
+function openEditorForImportedModel(name){
+ if(home.style.display!=='none'){
+  clearProjectObjects();keyframes=[];trackNames=[];cameraKeyframes=[];historyStack=[];redoStack=[];currentTime=0;
+  project={id:uuid(),name:(name||'Model').replace(/\.(glb|gltf|fbx|obj|stl)$/i,''),created:Date.now(),duration:10};
+  home.style.display='none';editor.style.display='grid';$('projectTitle').textContent=project.name;resize();
  }
- throw Error('ZIP içinde GLB, GLTF veya MauseTr proje dosyası bulunamadı.');
+}
+
+function attachImportedObject(obj,name,clips=[]){
+ if(!obj)throw Error('Dosyada görüntülenebilir bir 3D model bulunamadı.');
+ obj.name=name||obj.name||'İçe aktarılan model';
+ obj.userData.id=obj.userData.id||uuid();
+ obj.position.set(0,0,0);
+ obj.traverse(n=>{
+  if(n.isBone){n.userData=n.userData||{};n.userData.id=n.userData.id||uuid();n.userData.isRigBone=true}
+  if(n.isMesh){
+   n.userData.id=n.userData.id||uuid();
+   n.castShadow=false;n.receiveShadow=false;
+   if(n.material){const mats=Array.isArray(n.material)?n.material:[n.material];mats.forEach(m=>{if(m){m.needsUpdate=false}})}
+  }
+ });
+ obj.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(obj);if(!bounds.isEmpty()){const center=bounds.getCenter(new THREE.Vector3());obj.position.sub(center);obj.updateMatrixWorld(true)}
+ obj.userData.clips=clips||[];
+ obj.userData.clipNames=obj.userData.clips.map((c,i)=>c.name||('Animasyon '+(i+1)));
+ if(obj.userData.clips.length){obj.userData.mixer=new THREE.AnimationMixer(obj);mixers.push(obj.userData.mixer);obj.userData.mixer.setTime(currentTime)}
+ scene.add(obj);openEditorForImportedModel(name);select(obj);addTrackFor(obj);refreshObjectList();
+ saveProject(false);
+ setStatus(obj.userData.clips.length?'Model ve animasyonları yüklendi':'Model sahneye eklendi');
+ return obj;
+}
+
+async function importModelFile(file){
+ const ext=file.name.toLowerCase().split('.').pop();
+ if(ext==='glb'||ext==='gltf'){
+  const buffer=await file.arrayBuffer();
+  const gltf=await new GLTFLoader().parseAsync(buffer,'');
+  attachImportedObject(gltf.scene||(gltf.scenes&&gltf.scenes[0]),file.name,gltf.animations||[]);return;
+ }
+ const buffer=await file.arrayBuffer();
+ if(ext==='fbx'){
+  const obj=new FBXLoader().parse(buffer,'');
+  attachImportedObject(obj,file.name,obj.animations||[]);return;
+ }
+ if(ext==='obj'){
+  const text=await file.text();
+  const obj=new OBJLoader().parse(text);
+  attachImportedObject(obj,file.name);return;
+ }
+ if(ext==='stl'){
+  const geometry=new STLLoader().parse(buffer);
+  geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();
+  const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0xb8c5d8,metalness:.15,roughness:.65,side:THREE.DoubleSide}));
+  attachImportedObject(mesh,file.name);return;
+ }
+ throw Error('Desteklenmeyen model biçimi: '+ext);
+}
+
+function loadGLB(url,name){
+ return new Promise((resolve,reject)=>{
+  new GLTFLoader().load(url,g=>{try{resolve(attachImportedObject(g.scene || (g.scenes && g.scenes[0]), name, g.animations || []))}catch(e){reject(e)}},undefined,reject)
+ });
+}
+
+async function importZip(file){
+ const zip=await JSZip.loadAsync(file);
+ const entries=Object.keys(zip.files).filter(n=>!zip.files[n].dir&&!n.split('/').some(p=>p.startsWith('__MACOSX'))&&!n.split('/').pop().startsWith('.'));
+ if(!entries.length)throw Error('ZIP arşivi boş görünüyor. İçine model dosyasını ekleyip yeniden ZIP yap.');
+ const lower=n=>n.toLowerCase();
+ const projectCandidates=entries.filter(n=>lower(n).endsWith('.json')&&lower(n.split('/').pop())==='project.json');
+ for(const path of projectCandidates){
+  try{
+   const snap=JSON.parse(await zip.file(path).async('text'));
+   if(snap&&snap.project&&(Array.isArray(snap.objects)||Array.isArray(snap.keyframes)||snap.format==='MauseTr')){
+    project=snap.project;loadSnapshot(snap);home.style.display='none';editor.style.display='grid';resize();setStatus('MauseTr projesi açıldı');return;
+   }
+  }catch(err){console.warn('Project JSON atlandı:',path,err)}
+ }
+ const modelPath=entries.find(n=>lower(n).endsWith('.glb'));
+ if(modelPath){
+  const buf=await zip.file(modelPath).async('arraybuffer');
+  const gltf=await new GLTFLoader().parseAsync(buf,'');
+  attachImportedObject(gltf.scene || (gltf.scenes && gltf.scenes[0]), modelPath.split('/').pop(), gltf.animations || []);return;
+ }
+ const fileMap=new Map();
+ for(const n of entries){
+  const blob=await zip.file(n).async('blob');
+  fileMap.set(n,URL.createObjectURL(blob));
+ }
+ const gltfPath=entries.find(n=>lower(n).endsWith('.gltf'));
+ if(gltfPath){
+  const base=gltfPath.includes('/')?gltfPath.slice(0,gltfPath.lastIndexOf('/')+1):'';
+  const text=await zip.file(gltfPath).async('text');
+  const gltf=await new GLTFLoader(makeImportManager(fileMap,base)).parseAsync(text,base);
+  attachImportedObject(gltf.scene || (gltf.scenes && gltf.scenes[0]), gltfPath.split('/').pop(), gltf.animations || []);return;
+ }
+ const fbxPath=entries.find(n=>lower(n).endsWith('.fbx'));
+ if(fbxPath){
+  const base=fbxPath.includes('/')?fbxPath.slice(0,fbxPath.lastIndexOf('/')+1):'';
+  const buf=await zip.file(fbxPath).async('arraybuffer');
+  const obj=new FBXLoader(makeImportManager(fileMap,base)).parse(buf,base);
+  attachImportedObject(obj,fbxPath.split('/').pop(),obj.animations||[]);return;
+ }
+ const objPath=entries.find(n=>lower(n).endsWith('.obj'));
+ if(objPath){
+  const base=objPath.includes('/')?objPath.slice(0,objPath.lastIndexOf('/')+1):'';
+  const mtlPath=entries.find(n=>lower(n).endsWith('.mtl')&&(!base||n.startsWith(base)));
+  let loader=new OBJLoader(makeImportManager(fileMap,base));
+  if(mtlPath){
+   const mtlText=await zip.file(mtlPath).async('text');
+   const materials=new MTLLoader(makeImportManager(fileMap,base)).parse(mtlText,base);
+   materials.preload();loader.setMaterials(materials);
+  }
+  const obj=loader.parse(await zip.file(objPath).async('text'));
+  attachImportedObject(obj,objPath.split('/').pop());return;
+ }
+ const stlPath=entries.find(n=>lower(n).endsWith('.stl'));
+ if(stlPath){
+  const geometry=new STLLoader().parse(await zip.file(stlPath).async('arraybuffer'));
+  geometry.computeVertexNormals();
+  const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0xb8c5d8,metalness:.15,roughness:.65}));
+  attachImportedObject(mesh,stlPath.split('/').pop());return;
+ }
+ const found=entries.map(n=>n.split('/').pop()).slice(0,12).join(', ');
+ throw Error('ZIP açıldı ama desteklenen model bulunamadı. Desteklenenler: GLB, GLTF, FBX, OBJ, STL ve MauseTr proje ZIP’i. ZIP içindeki dosyalar: '+(found||'dosya yok')+'. Modelin bulunduğu ZIP’i seçtiğinden emin ol.');
 }
 
 
@@ -753,9 +1107,73 @@ window.addEventListener('resize',resize);
 let dragLeft=false,dragTime=false,startX=0,startY=0,startVal=0;
 $('leftResize').addEventListener('pointerdown',e=>{dragLeft=true;startX=e.clientX;startVal=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--left'));e.preventDefault()});
 $('timeResize').addEventListener('pointerdown',e=>{dragTime=true;startY=e.clientY;startVal=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--timeline'));e.preventDefault()});
-window.addEventListener('pointermove',e=>{if(dragLeft){const v=Math.max(54,Math.min(230,startVal+e.clientX-startX));document.documentElement.style.setProperty('--left',v+'px');resize()}if(dragTime){const v=Math.max(90,Math.min(innerHeight*.58,startVal+startY-e.clientY));document.documentElement.style.setProperty('--timeline',v+'px');drawRuler()}});
+window.addEventListener('pointermove',e=>{if(dragLeft){const v=Math.max(54,Math.min(360,startVal+e.clientX-startX));document.documentElement.style.setProperty('--left',v+'px');resize()}if(dragTime){const v=Math.max(90,Math.min(innerHeight*.58,startVal+startY-e.clientY));document.documentElement.style.setProperty('--timeline',v+'px');drawRuler()}});
 window.addEventListener('pointerup',()=>{dragLeft=false;dragTime=false});
+
+/* V17 UI wiring: keep the original Three.js engine and loaders intact. */
+(function setupV17Studio(){
+ const left=$('leftbar'),tools=$('leftTools'),workspace=$('workspace');
+ // Replace the legacy toolbar with the compact Prisma-like tool rail.
+ tools.innerHTML=`
+ <button class="tool" id="v17Home"><span class="ico">⌂</span>Ana sayfa</button>
+ <button class="tool" id="v17Models"><span class="ico">⬡</span>Modeller</button>
+ <button class="tool" id="v17Sky"><span class="ico">☁</span>Gökyüzü</button>\n <button class="tool" id="v17Scene"><span class="ico">⚙</span>Sahne</button>
+ <button class="tool" id="v17Camera"><span class="ico">▣</span>Kamera</button>
+ <button class="tool" id="v17Light"><span class="ico">☼</span>Işık</button>
+ <button class="tool" id="v17Files"><span class="ico">▧</span>Medya</button>
+ <button class="tool" id="v17Text"><span class="ico">T</span>Metin</button>
+ <button class="tool" id="v17Audio"><span class="ico">♫</span>Ses</button>`;
+ const context=document.createElement('div');context.id='v17ContextTools';context.innerHTML=`<button id="v17Back"><span>‹</span>Geri</button><button data-mode="translate"><span>↔</span>Taşı</button><button data-mode="rotate"><span>⟳</span>Dön</button><button data-mode="scale"><span>⤢</span>Ölçekle</button><button id="v17Material"><span>◐</span>Malzeme</button>`;
+ left.append(context);
+ const playDock=document.createElement('div');playDock.id='v17PlayDock';playDock.innerHTML=`<div id="v17Clock">00:00</div><button id="v17Play" title="Oynat / Duraklat">▶</button>`;left.append(playDock);
+ const top=document.createElement('div');top.id='v17TopControls';top.innerHTML=`<button id="v17Reset" title="Sıfırla">↻</button><button id="v17Export" title="Dışa aktar / Video">↗</button><button id="v17Outliner" title="Nesne listesi">☰</button>`;workspace.append(top);
+ const plus=document.createElement('button');plus.id='v17AnimPlus';plus.textContent='+';plus.title='Animasyon ekle';$('timeline').append(plus);
+ const addKey=document.createElement('button');addKey.id='v17AddKey';addKey.textContent='◆+';addKey.title='Playhead konumuna keyframe ekle';$('timeline').append(addKey);
+ const animPanel=document.createElement('div');animPanel.id='v17AnimPanel';animPanel.innerHTML=`<div class="animPanelHead"><button id="v17AnimBack">‹</button><strong>Animasyon ekle</strong><span style="flex:1"></span><button id="v17AnimDone">✓</button></div><input id="v17AnimSearch" placeholder="Animasyon ara..."><button class="createAnim" id="v17CreateAnim">＋ Oluştur</button><button id="v17CharacterAnim" style="margin-left:5px">Karakter Animasyonu</button><p class="tiny">Seçili nesne için ayrı animasyon klibi oluştur.</p>`;workspace.append(animPanel);
+ // Move panel into the workspace so it floats without reducing the viewport.
+ workspace.append(panel);panel.classList.remove('open');
+ const openPanel=(name)=>{activePanel=name;refreshPanel();panel.classList.add('open');tools.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.v17===name))};
+ const closePanel=()=>panel.classList.remove('open');
+ $('v17Home').onclick=()=>{saveProject(false);editor.style.display='none';home.style.display='flex';renderProjects()};
+ $('v17Models').onclick=()=>openPanel('objects');$('v17Sky').onclick=()=>openPanel('sky');$('v17Scene').onclick=()=>openPanel('scene');$('v17Camera').onclick=()=>openPanel('camera');$('v17Light').onclick=()=>openPanel('lighting');$('v17Files').onclick=()=>openPanel('assets');
+ $('v17Text').onclick=()=>{openPanel('objects');fullscreenNotice('Metin aracı sonraki sürümde etkinleştirilecek.')};$('v17Audio').onclick=()=>openPanel('audio');
+ $('v17Back').onclick=()=>{select(null);left.classList.remove('v17-context');closePanel()};
+ context.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{transform.setMode(b.dataset.mode);context.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));closePanel()});
+ $('v17Material').onclick=()=>openPanel('material');
+ $('v17Play').onclick=togglePlay;
+ $('v17Reset').onclick=()=>{if(confirm('Sahneyi sıfırlamak istiyor musun?')){setPlaybackState(false);clearProjectObjects();keyframes=[];trackNames=[];cameraKeyframes=[];selectedKeyTime=null;selectedKeyKind='object';currentTime=0;drawTracks();refreshObjectList();select(null);setStatus('Sahne sıfırlandı')}};
+ $('v17Export').onclick=()=>{const choice=confirm('Tamam: Video kaydet\nİptal: Projeyi dışa aktar');if(choice)exportAnimationVideo();else exportProject()};
+ $('v17Outliner').onclick=()=>{$('objectDock').classList.toggle('open');refreshObjectList()};
+ $('v17AnimPlus').onclick=()=>{if(!selected){setStatus('Önce bir nesne seç.');return}animPanel.classList.add('open');$('v17AnimSearch').focus()};
+ $('v17AnimBack').onclick=()=>animPanel.classList.remove('open');$('v17AnimDone').onclick=()=>animPanel.classList.remove('open');
+ $('v17CharacterAnim').onclick=()=>{animPanel.classList.remove('open');openPanel('character')};
+ let clipDrag=null;
+ function clipInfo(obj){return obj?.userData?.v17Clip||null}
+ function addClip(){if(!selected){setStatus('Önce bir nesne seç.');return}pushHistory();const start=currentTime;const clip={start,duration:2,name:'Animasyon'};selected.userData.v17Clip=clip;project.duration=Math.max(project.duration,start+clip.duration);const id=selected.userData.id|| (selected.userData.id=uuid());const has=keyframes.some(k=>k.objectId===id&&Math.abs(k.time-start)<.02);if(!has){keyframes.push({objectId:id,name:selected.name,time:start,position:selected.position.toArray(),rotation:selected.rotation.toArray(),scale:selected.scale.toArray()});keyframes.sort((a,b)=>a.time-b.time)}drawTracks();saveProject(false);animPanel.classList.remove('open');setStatus('2 saniyelik animasyon klibi oluşturuldu')}
+ $('v17CreateAnim').onclick=addClip;
+ plus.onclick=()=>animPanel.classList.add('open');addKey.onclick=()=>{addCurrentKeyframe();};
+ const originalDrawTracks=drawTracks;
+ drawTracks=function(){originalDrawTracks();const target=selected;if(target){plus.classList.add('show');addKey.classList.add('show')}else{plus.classList.remove('show');addKey.classList.remove('show')}
+  const row=target?[...$('tracks').querySelectorAll('.track')].find(r=>r.dataset.trackId===(target.userData.id||'')):null;const clip=clipInfo(target);if(row&&clip){const bar=document.createElement('div');bar.className='v17Clip';const pxPerSec=timelineWidth()/project.duration;bar.style.left=(120+clip.start*pxPerSec)+'px';bar.style.width=Math.max(42,clip.duration*pxPerSec)+'px';const clipLabel=document.createElement('span');clipLabel.textContent=clip.name+' • '+clip.duration.toFixed(1)+'sn';clipLabel.style.pointerEvents='none';bar.append(clipLabel);const leftHandle=document.createElement('i');leftHandle.className='clipHandle left';const rightHandle=document.createElement('i');rightHandle.className='clipHandle right';bar.append(leftHandle,rightHandle);const keys=document.createElement('div');keys.className='v17ClipKeys';keyframes.filter(k=>k.objectId===target.userData.id&&k.time>=clip.start-.001&&k.time<=clip.start+clip.duration+.001).forEach(k=>{const d=document.createElement('i');d.style.left=((k.time-clip.start)/clip.duration*100)+'%';keys.append(d)});bar.append(keys);row.append(bar);
+   [leftHandle,rightHandle].forEach(handle=>handle.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();bar.setPointerCapture(e.pointerId);clipDrag={obj:target,side:handle.classList.contains('left')?'left':'right',x:e.clientX,initialStart:clip.start,initialDuration:clip.duration};}));
+   bar.addEventListener('pointermove',e=>{if(!clipDrag||clipDrag.obj!==target)return;const delta=(e.clientX-clipDrag.x)/pxPerSec;if(clipDrag.side==='right'){clip.duration=Math.max(.25,clipDrag.initialDuration+delta)}else{const end=clipDrag.initialStart+clipDrag.initialDuration;clip.start=Math.max(0,clipDrag.initialStart+delta);clip.duration=Math.max(.25,end-clip.start)}project.duration=Math.max(project.duration,clip.start+clip.duration);bar.style.left=(120+clip.start*(timelineWidth()/project.duration))+'px';bar.style.width=Math.max(42,clip.duration*(timelineWidth()/project.duration))+'px';clipLabel.textContent=clip.name+' • '+clip.duration.toFixed(1)+'sn';$('duration')?.setAttribute('value',project.duration);});
+   const finish=()=>{if(clipDrag){clipDrag=null;drawTracks();saveProject(false)}};bar.addEventListener('pointerup',finish);bar.addEventListener('pointercancel',finish);
+  }
+ };
+ // Keep original select behavior, then switch the rail to contextual editing.
+ const originalSelect=select;
+ select=function(obj){if(obj!==selected){selectedKeyTime=null;selectedKeyKind='object'}originalSelect(obj);const on=!!(obj&&obj!==floor);left.classList.toggle('v17-context',on);plus.classList.toggle('show',on);addKey.classList.toggle('show',on);if(!on){animPanel.classList.remove('open');closePanel()}else{context.querySelectorAll('button').forEach(b=>b.classList.remove('active'))}drawTracks();};
+ // Basic primitive buttons are single-tap and immediately selected.
+ const oldRefresh=refreshPanel;
+ const oldAddObject=addObject;
+ // Playback controls and clock share updatePlaybackUI().
+ updatePlaybackUI();
+ // Outliner starts closed; right-side compact list is available on demand.
+ $('objectDock').classList.remove('open');
+ // Existing keyboard/legacy playback remains the single playback engine.
+ drawTracks();updatePlayhead();updatePlaybackUI();
+})();
 renderProjects();refreshPanel();drawTracks();
 </script>
 </body>
-    </html>
+</html>
